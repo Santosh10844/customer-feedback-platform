@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 from app.core.database import Base
 from app.models.company import Company
-
+from app.models.employee import Employee
 # Load environment variables from .env
 load_dotenv()
 
