@@ -1,4 +1,9 @@
-from fastapi import FastAPI
+
+from fastapi import FastAPI, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+
+from app.core.database import get_db
 
 app = FastAPI(
     title="Customer Feedback Management Platform",
@@ -10,4 +15,12 @@ app = FastAPI(
 def home():
     return {
         "message": "Customer Feedback Platform is running!"
+    }
+
+@app.get("/db-test")
+def test_database(db: Session = Depends(get_db)):
+    result = db.execute(text("SELECT 1"))
+    return {
+        "database": "Connected",
+        "result": result.scalar()
     }
