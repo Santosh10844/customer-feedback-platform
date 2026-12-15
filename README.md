@@ -1,4 +1,3 @@
-
 # AI-Powered Customer Feedback Management Platform
 
 ## Project Overview
@@ -33,15 +32,21 @@ A backend-focused customer feedback management platform designed to help compani
 - Initialized and configured Alembic.
 - Created the `companies` table using Alembic migrations.
 - Created the `employees` table using Alembic migrations.
+- Created the `feedbacks` table using Alembic migrations.
 - Established a foreign key relationship between employees and companies.
-- Verified database tables in PostgreSQL.
+- Established a foreign key relationship between feedbacks and companies.
+- Created a Pydantic schema for feedback input validation.
+- Implemented the `POST /feedbacks` API to create customer feedback.
+- Stored feedback records in PostgreSQL using SQLAlchemy.
+- Successfully tested feedback creation using Swagger UI.
+- Verified feedback records directly in PostgreSQL.
 
 ### Planned
 
 - Authentication and JWT-based authorization.
 - Role-based access control.
 - Company and employee management APIs.
-- Customer feedback management.
+- Feedback retrieval, updating, and management APIs.
 - AI-powered feedback analysis.
 - Feedback analytics.
 - Automated testing using Pytest.
@@ -57,9 +62,18 @@ A backend-focused customer feedback management platform designed to help compani
 
 - `companies` — Stores company information.
 - `employees` — Stores employee information and company association.
+- `feedbacks` — Stores customer feedback and company association.
 - `alembic_version` — Tracks applied database migrations.
 
 Database credentials are maintained locally and are not included in this repository.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Basic application health check |
+| GET | `/db-test` | Tests PostgreSQL connectivity |
+| POST | `/feedbacks` | Creates and stores customer feedback |
 
 ## Running the Backend
 
@@ -87,4 +101,4 @@ Open Swagger UI:
 
 ## Project Status
 
-Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic setup, and initial database tables are complete. Core backend features are under development.
+Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, and initial database tables are complete. The feedback creation API is implemented and verified. Authentication, feedback management, AI integration, analytics, testing, and Docker configuration are planned for subsequent development.
