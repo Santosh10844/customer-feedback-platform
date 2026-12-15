@@ -38,6 +38,7 @@ A backend-focused customer feedback management platform designed to help compani
 - Created a Pydantic schema for feedback input validation.
 - Implemented the `POST /feedbacks` API to create customer feedback.
 - Stored feedback records in PostgreSQL using SQLAlchemy.
+- Configured the POST API to return a success message and generated feedback ID.
 - Successfully tested feedback creation using Swagger UI.
 - Verified feedback records directly in PostgreSQL.
 
@@ -73,7 +74,7 @@ Database credentials are maintained locally and are not included in this reposit
 |---|---|---|
 | GET | `/` | Basic application health check |
 | GET | `/db-test` | Tests PostgreSQL connectivity |
-| POST | `/feedbacks` | Creates and stores customer feedback |
+| POST | `/feedbacks` | Creates feedback and returns a success message with feedback ID |
 
 ## Running the Backend
 
@@ -101,4 +102,4 @@ Open Swagger UI:
 
 ## Project Status
 
-Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, and initial database tables are complete. The feedback creation API is implemented and verified. Authentication, feedback management, AI integration, analytics, testing, and Docker configuration are planned for subsequent development.
+Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, and initial database tables are complete. The feedback creation API is implemented, tested, and verified. Authentication, feedback retrieval and management, AI integration, analytics, testing, and Docker configuration are planned for subsequent development.

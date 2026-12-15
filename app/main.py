@@ -43,4 +43,7 @@ def create_feedback(
     db.commit()
     db.refresh(new_feedback)
 
-    return new_feedback
+    return {
+    "message": "Feedback submitted successfully",
+    "feedback_id": new_feedback.id
+}
