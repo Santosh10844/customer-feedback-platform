@@ -4,6 +4,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.core.database import get_db
+from app.models.company import Company
+from app.models.feedback import Feedback
+from app.schemas.feedback import FeedbackCreate
+
 
 app = FastAPI(
     title="Customer Feedback Management Platform",
@@ -11,11 +15,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
 @app.get("/")
 def home():
     return {
         "message": "Customer Feedback Platform is running!"
     }
+
 
 @app.get("/db-test")
 def test_database(db: Session = Depends(get_db)):
@@ -24,3 +30,17 @@ def test_database(db: Session = Depends(get_db)):
         "database": "Connected",
         "result": result.scalar()
     }
+
+
+@app.post("/feedbacks")
+def create_feedback(
+    feedback: FeedbackCreate,
+    db: Session = Depends(get_db)
+):
+    new_feedback = Feedback(**feedback.model_dump())
+
+    db.add(new_feedback)
+    db.commit()
+    db.refresh(new_feedback)
+
+    return new_feedback
