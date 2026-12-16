@@ -1,7 +1,7 @@
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends,HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import text,select
 
 from app.core.database import get_db
 from app.models.company import Company
@@ -47,3 +47,26 @@ def create_feedback(
     "message": "Feedback submitted successfully",
     "feedback_id": new_feedback.id
 }
+
+@app.get("/feedbacks")
+def get_feedbacks(db: Session = Depends(get_db)):
+    result = db.scalars(select(Feedback)).all()
+
+    return result
+
+
+@app.get("/feedbacks/{feedback_id}")
+def get_feedback_by_id(
+    feedback_id: int,
+    db: Session = Depends(get_db)
+):
+    result = db.get(Feedback, feedback_id)
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Feedback not found"
+        )
+
+    return result
+

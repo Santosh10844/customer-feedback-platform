@@ -41,13 +41,19 @@ A backend-focused customer feedback management platform designed to help compani
 - Configured the POST API to return a success message and generated feedback ID.
 - Successfully tested feedback creation using Swagger UI.
 - Verified feedback records directly in PostgreSQL.
+- Implemented `GET /feedbacks` to retrieve all feedback records.
+- Implemented `GET /feedbacks/{feedback_id}` to retrieve an individual feedback record.
+- Added HTTP 404 error handling for feedback IDs that do not exist.
+- Successfully tested all feedback APIs using Swagger UI.
+- Verified retrieval of multiple feedback records and individual feedback records.
 
 ### Planned
 
 - Authentication and JWT-based authorization.
 - Role-based access control.
 - Company and employee management APIs.
-- Feedback retrieval, updating, and management APIs.
+- Feedback updating and management APIs.
+- Company-level feedback access restrictions.
 - AI-powered feedback analysis.
 - Feedback analytics.
 - Automated testing using Pytest.
@@ -75,6 +81,8 @@ Database credentials are maintained locally and are not included in this reposit
 | GET | `/` | Basic application health check |
 | GET | `/db-test` | Tests PostgreSQL connectivity |
 | POST | `/feedbacks` | Creates feedback and returns a success message with feedback ID |
+| GET | `/feedbacks` | Retrieves all stored feedback records |
+| GET | `/feedbacks/{feedback_id}` | Retrieves a specific feedback record by ID; returns 404 if not found |
 
 ## Running the Backend
 
@@ -102,4 +110,8 @@ Open Swagger UI:
 
 ## Project Status
 
-Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, and initial database tables are complete. The feedback creation API is implemented, tested, and verified. Authentication, feedback retrieval and management, AI integration, analytics, testing, and Docker configuration are planned for subsequent development.
+Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, database tables, and customer feedback APIs are implemented and tested.
+
+The application currently supports creating feedback, retrieving all feedback records, and retrieving individual feedback records with appropriate 404 error handling.
+
+Authentication, authorization, company-level data isolation, feedback management, AI integration, analytics, automated testing, and Docker configuration are planned for subsequent development.
