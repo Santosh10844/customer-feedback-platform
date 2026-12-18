@@ -1,5 +1,6 @@
-from sqlalchemy import String, ForeignKey, Text
+from sqlalchemy import String, ForeignKey, Text, DateTime, text
 from sqlalchemy.orm import Mapped, mapped_column
+from datetime import datetime
 
 from app.core.database import Base
 
@@ -32,4 +33,22 @@ class Feedback(Base):
     product_id: Mapped[int | None] = mapped_column(
         ForeignKey("products.id"),
         nullable=True
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="Pending",
+        server_default=text("'Pending'")
+    )
+
+    assigned_to: Mapped[int | None] = mapped_column(
+        ForeignKey("employees.id"),
+        nullable=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
     )

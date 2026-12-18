@@ -14,6 +14,7 @@ from app.models.company import Company
 from app.models.employee import Employee
 from app.models.feedback import Feedback
 from app.models.product import Product
+from app.models. ai_analysis import AIAnalysis
 # Load environment variables from .env
 load_dotenv()
 
