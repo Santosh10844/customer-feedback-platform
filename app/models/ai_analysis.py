@@ -1,3 +1,4 @@
+
 from sqlalchemy import String, ForeignKey, Text, DateTime, text
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
@@ -31,6 +32,16 @@ class AIAnalysis(Base):
         nullable=False
     )
 
+    final_priority: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True
+    )
+
+    priority_updated_by: Mapped[int | None] = mapped_column(
+        ForeignKey("employees.id"),
+        nullable=True
+    )
+
     issue_summary: Mapped[str] = mapped_column(
         Text,
         nullable=False
@@ -39,6 +50,21 @@ class AIAnalysis(Base):
     suggested_response: Mapped[str] = mapped_column(
         Text,
         nullable=False
+    )
+
+    final_response: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    approved_by: Mapped[int | None] = mapped_column(
+        ForeignKey("employees.id"),
+        nullable=True
+    )
+
+    approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
