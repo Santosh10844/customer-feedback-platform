@@ -1,5 +1,5 @@
 
-from sqlalchemy import String, ForeignKey, Text, DateTime, text
+from sqlalchemy import String, ForeignKey, Text, DateTime, text, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
@@ -8,6 +8,24 @@ from app.core.database import Base
 
 class AIAnalysis(Base):
     __tablename__ = "ai_analyses"
+    __table_args__ = (
+        CheckConstraint(
+            "sentiment IN ('Positive', 'Negative', 'Neutral')",
+            name="check_ai_sentiment"
+        ),
+        CheckConstraint(
+            "category IN ('Delivery', 'Product Quality', 'Payment', 'Customer Support', 'App & Technical Issues')",
+            name="check_ai_category"
+        ),
+        CheckConstraint(
+            "priority IN ('Critical', 'High', 'Normal')",
+            name="check_ai_priority"
+        ),
+        CheckConstraint(
+            "final_priority IS NULL OR final_priority IN ('Critical', 'High', 'Normal')",
+            name="check_ai_final_priority"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
