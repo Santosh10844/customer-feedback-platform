@@ -1,4 +1,5 @@
-from sqlalchemy import String, ForeignKey, Boolean, text
+
+from sqlalchemy import String, ForeignKey, Boolean, text, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -6,6 +7,13 @@ from app.core.database import Base
 
 class Employee(Base):
     __tablename__ = "employees"
+
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('Admin', 'Manager', 'Support')",
+            name="check_employee_role"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 

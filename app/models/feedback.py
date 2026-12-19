@@ -1,4 +1,5 @@
-from sqlalchemy import String, ForeignKey, Text, DateTime, text
+
+from sqlalchemy import String, ForeignKey, Text, DateTime, text, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
@@ -7,6 +8,13 @@ from app.core.database import Base
 
 class Feedback(Base):
     __tablename__ = "feedbacks"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('Pending', 'In Progress', 'Resolved')",
+            name="check_feedback_status"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
