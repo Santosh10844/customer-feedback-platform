@@ -4,114 +4,250 @@
 
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
+The platform is being developed with **FastAPI and PostgreSQL**, with an AI-powered analysis workflow planned to identify customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
+
+The system follows a single-company architecture, with employee roles for Admin, Manager, and Support.
+
 ## Technology Stack
 
-- Python
-- FastAPI
-- PostgreSQL
-- SQLAlchemy 2.0
-- Alembic
-- Pydantic
-- Pytest
-- Docker
-- External LLM API
+- **Language:** Python
+- **Backend Framework:** FastAPI
+- **Database:** PostgreSQL 19
+- **ORM:** SQLAlchemy 2.0
+- **Database Migrations:** Alembic
+- **Data Validation:** Pydantic
+- **Authentication:** JWT (planned)
+- **Testing:** Pytest
+- **Containerization:** Docker
+- **AI Integration:** External LLM API (planned)
+- **Version Control:** Git and GitHub
 
 ## Current Implementation Status
 
 ### Completed
 
-- Initial FastAPI application setup.
-- Basic GET endpoint.
-- Swagger UI API testing.
-- Git and GitHub repository setup.
-- PostgreSQL 19 installation and configuration.
+#### 1. Backend Setup
+- Initialized the FastAPI application.
+- Configured application metadata and the basic health-check endpoint.
+- Integrated Swagger UI for API testing.
+- Configured Git and GitHub repository.
+- Created and configured the Python virtual environment.
+- Managed project dependencies using `requirements.txt`.
+
+#### 2. PostgreSQL Integration
+- Installed and configured PostgreSQL 19.
 - Created the `customer_feedback_db` database.
 - Integrated PostgreSQL with FastAPI using SQLAlchemy.
 - Configured SQLAlchemy database sessions.
-- Added a database connectivity test endpoint.
+- Implemented a database connectivity test endpoint.
+- Configured environment variables for database credentials.
+
+#### 3. Database Design and Migrations
 - Initialized and configured Alembic.
-- Created the `companies` table using Alembic migrations.
-- Created the `employees` table using Alembic migrations.
-- Created the `feedbacks` table using Alembic migrations.
-- Established a foreign key relationship between employees and companies.
-- Established a foreign key relationship between feedbacks and companies.
-- Created a Pydantic schema for feedback input validation.
-- Implemented the `POST /feedbacks` API to create customer feedback.
-- Stored feedback records in PostgreSQL using SQLAlchemy.
-- Configured the POST API to return a success message and generated feedback ID.
-- Successfully tested feedback creation using Swagger UI.
-- Verified feedback records directly in PostgreSQL.
-- Implemented `GET /feedbacks` to retrieve all feedback records.
-- Implemented `GET /feedbacks/{feedback_id}` to retrieve an individual feedback record.
-- Added HTTP 404 error handling for feedback IDs that do not exist.
-- Successfully tested all feedback APIs using Swagger UI.
-- Verified retrieval of multiple feedback records and individual feedback records.
+- Created database tables using Alembic migrations.
+- Established foreign key relationships between database tables.
+- Added database CHECK constraints to enforce valid values.
+- Reviewed and optimized database indexes.
+- Removed redundant indexes where primary-key indexes already provide the required indexing.
+- Verified database schema changes directly in PostgreSQL.
 
-### Planned
+#### 4. Database Tables
 
-- Authentication and JWT-based authorization.
-- Role-based access control.
-- Company and employee management APIs.
-- Feedback updating and management APIs.
-- Company-level feedback access restrictions.
-- AI-powered feedback analysis.
-- Feedback analytics.
-- Automated testing using Pytest.
-- Docker configuration.
+The following application tables have been created:
 
-## Database Configuration
+| Table | Purpose |
+|---|---|
+| `companies` | Stores company information and account activation status. |
+| `employees` | Stores employee details, hashed passwords, roles, and company association. |
+| `products` | Stores company products, descriptions, and activation status. |
+| `feedbacks` | Stores customer feedback, associated products, status, assignment, and submission timestamp. |
+| `ai_analyses` | Stores AI-generated sentiment, category, priority, issue summary, and suggested response, along with employee review and approval details. |
 
-- Database: `customer_feedback_db`
-- PostgreSQL version: 19.0
-- Default port: 5432
+Alembic also maintains the `alembic_version` table to track applied database migrations.
 
-### Current Database Tables
+#### 5. Database Constraints and Indexes
 
-- `companies` — Stores company information.
-- `employees` — Stores employee information and company association.
-- `feedbacks` — Stores customer feedback and company association.
-- `alembic_version` — Tracks applied database migrations.
+- Primary keys and foreign key relationships.
+- Unique constraint on company email.
+- Unique constraint on employee email.
+- Unique feedback-to-AI-analysis relationship.
+- Employee role CHECK constraint:
+  - Admin
+  - Manager
+  - Support
+- Feedback status CHECK constraint:
+  - Pending
+  - In Progress
+  - Resolved
+- AI sentiment CHECK constraint:
+  - Positive
+  - Negative
+  - Neutral
+- AI category CHECK constraint:
+  - Delivery
+  - Product Quality
+  - Payment
+  - Customer Support
+  - App & Technical Issues
+- AI priority CHECK constraint:
+  - Critical
+  - High
+  - Normal
+- AI final-priority CHECK constraint.
+- Indexes for feedback assignment, product filtering, and status/date-based queries.
+- Removed redundant indexes on primary-key columns.
 
-Database credentials are maintained locally and are not included in this repository.
+#### 6. Feedback APIs
+
+Implemented the following endpoints:
+
+- `POST /feedbacks` — Creates customer feedback and stores it in PostgreSQL.
+- `GET /feedbacks` — Retrieves all stored feedback records.
+- `GET /feedbacks/{feedback_id}` — Retrieves an individual feedback record.
+- HTTP 404 handling for feedback IDs that do not exist.
+
+Created a Pydantic schema for feedback input validation.
+
+Successfully tested feedback creation and retrieval using Swagger UI and verified stored records directly in PostgreSQL.
+
+## Database Design
+
+### Main Relationships
+
+- `employees.company_id` references `companies.id`.
+- `products.company_id` references `companies.id`.
+- `feedbacks.company_id` references `companies.id`.
+- `feedbacks.product_id` references `products.id` and is nullable to support general service feedback.
+- `feedbacks.assigned_to` references `employees.id` and is nullable.
+- `ai_analyses.feedback_id` references `feedbacks.id` and is unique.
+- `ai_analyses.approved_by` references `employees.id`.
+- `ai_analyses.priority_updated_by` references `employees.id`.
+
+### AI Analysis and Employee Review
+
+The database design supports:
+
+- AI-generated sentiment, category, and priority.
+- AI-generated issue summaries.
+- AI-suggested customer responses.
+- Employee-adjusted priority while preserving the original AI priority.
+- Employee-edited and approved responses.
+- Approval tracking through employee ID and timestamp.
+
+The original AI-suggested response is preserved separately from the employee-approved final response.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Basic application health check |
-| GET | `/db-test` | Tests PostgreSQL connectivity |
-| POST | `/feedbacks` | Creates feedback and returns a success message with feedback ID |
-| GET | `/feedbacks` | Retrieves all stored feedback records |
-| GET | `/feedbacks/{feedback_id}` | Retrieves a specific feedback record by ID; returns 404 if not found |
+| GET | `/` | Basic application health check. |
+| GET | `/db-test` | Tests PostgreSQL connectivity. |
+| POST | `/feedbacks` | Creates customer feedback. |
+| GET | `/feedbacks` | Retrieves all stored feedback records. |
+| GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
+
+## Planned Development
+
+### 1. Authentication and Authorization
+- JWT-based employee authentication.
+- Secure password hashing.
+- Role-based access control.
+- Company-level access restrictions.
+
+### 2. Employee Management
+- Create and retrieve employee accounts.
+- Update employee details and roles.
+- Activate and deactivate employee accounts.
+
+### 3. Product Management
+- Create and retrieve products.
+- Update product information.
+- Activate and deactivate products.
+
+### 4. Feedback Management
+- Update feedback details.
+- Assign feedback to employees.
+- Update feedback status.
+- Filter, sort, and paginate feedback records.
+- Support both product-specific and general service feedback.
+
+### 5. AI-Powered Feedback Analysis
+- Sentiment analysis.
+- Feedback category detection.
+- Priority classification.
+- Issue summarization.
+- Suggested customer responses.
+- Store AI analysis results in PostgreSQL.
+- Employee review and approval workflow.
+
+### 6. Analytics and Reporting
+- Overall feedback statistics.
+- Sentiment distribution.
+- Category-wise feedback analysis.
+- Priority distribution.
+- Product-level feedback analytics.
+- Identification of recurring customer issues.
+
+### 7. Testing and Deployment
+- Unit and integration testing using Pytest.
+- Docker configuration.
+- GitHub Actions for automated test execution.
+- Deployment configuration.
 
 ## Running the Backend
 
-Activate the virtual environment:
+### 1. Clone the Repository
 
 ```bash
+git clone https://github.com/Santosh10844/customer-feedback-platform.git
+cd customer-feedback-platform
+```
+
+### 2. Create and Activate Virtual Environment
+
+```bash
+python -m venv venv
 venv\Scripts\activate
 ```
 
-Install dependencies:
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Start the FastAPI server:
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root and configure the PostgreSQL connection string.
+
+Do not commit `.env` or expose database credentials.
+
+### 5. Apply Database Migrations
+
+```bash
+alembic upgrade head
+```
+
+### 6. Start the FastAPI Server
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Open Swagger UI:
+### 7. Open Swagger UI
 
-`http://127.0.0.1:8000/docs`
+Visit:
+
+http://127.0.0.1:8000/docs
 
 ## Project Status
 
-Initial backend setup, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, database tables, and customer feedback APIs are implemented and tested.
+**Current stage:** Database Design completed; backend development is in progress.
 
-The application currently supports creating feedback, retrieving all feedback records, and retrieving individual feedback records with appropriate 404 error handling.
+The FastAPI application, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, five application database tables, database constraints, index optimizations, and basic feedback APIs have been implemented.
 
-Authentication, authorization, company-level data isolation, feedback management, AI integration, analytics, automated testing, and Docker configuration are planned for subsequent development.
+The next development stages focus on authentication, role-based authorization, employee and product management, feedback workflows, AI integration, analytics, automated testing, and deployment.
+
+## Repository
+
+GitHub: https://github.com/Santosh10844/customer-feedback-platform
