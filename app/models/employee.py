@@ -15,7 +15,7 @@ class Employee(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
 
     employee_name: Mapped[str] = mapped_column(
         String(150),
@@ -44,7 +44,7 @@ class Employee(Base):
         Boolean,
         nullable=False,
         default=True,
-        server_default=text("true")
+        server_default=text("Strue")
     )
 
     company_id: Mapped[int] = mapped_column(
