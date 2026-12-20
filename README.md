@@ -4,72 +4,73 @@
 
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
-The platform is being developed with **FastAPI and PostgreSQL**, with an AI-powered analysis workflow planned to identify customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
+The platform uses FastAPI and PostgreSQL, with an AI-powered workflow planned to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
 
-The system follows a single-company architecture, with employee roles for Admin, Manager, and Support.
+The application follows a single-company architecture with three employee roles: Admin, Manager, and Support.
 
 ## Technology Stack
 
-- **Language:** Python
-- **Backend Framework:** FastAPI
-- **Database:** PostgreSQL 19
-- **ORM:** SQLAlchemy 2.0
-- **Database Migrations:** Alembic
-- **Data Validation:** Pydantic
-- **Authentication:** JWT (planned)
-- **Testing:** Pytest
-- **Containerization:** Docker
-- **AI Integration:** External LLM API (planned)
-- **Version Control:** Git and GitHub
+- Python
+- FastAPI
+- PostgreSQL 19
+- SQLAlchemy 2.0
+- Alembic
+- Pydantic
+- Pytest
+- Docker
+- External LLM API
+- Git and GitHub
 
-## Current Implementation Status
+## Project Progress
 
-### Completed
+### Phase 1: Requirements Gathering — Completed
+- Defined the project objectives and requirements.
+- Finalized the feedback management and AI analysis features.
+- Established the employee roles and feedback workflow.
 
-#### 1. Backend Setup
-- Initialized the FastAPI application.
-- Configured application metadata and the basic health-check endpoint.
-- Integrated Swagger UI for API testing.
-- Configured Git and GitHub repository.
-- Created and configured the Python virtual environment.
-- Managed project dependencies using `requirements.txt`.
+### Phase 2: SRS Documentation — Completed
+- Prepared the Software Requirements Specification.
+- Documented functional requirements and planned system features.
 
-#### 2. PostgreSQL Integration
+### Phase 3: Technology Selection — Completed
+- Selected Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Pydantic, and other supporting technologies.
+
+### Phase 4: System Architecture — Completed
+- Finalized the single-company application architecture.
+- Defined the main database entities and their relationships.
+- Planned the authentication, authorization, feedback, AI analysis, and analytics modules.
+
+### Phase 5: Database Design — Completed
+
+#### Database Setup
 - Installed and configured PostgreSQL 19.
 - Created the `customer_feedback_db` database.
 - Integrated PostgreSQL with FastAPI using SQLAlchemy.
-- Configured SQLAlchemy database sessions.
-- Implemented a database connectivity test endpoint.
-- Configured environment variables for database credentials.
+- Configured database sessions and environment variables.
+- Initialized and configured Alembic for database migrations.
 
-#### 3. Database Design and Migrations
-- Initialized and configured Alembic.
-- Created database tables using Alembic migrations.
-- Established foreign key relationships between database tables.
-- Added database CHECK constraints to enforce valid values.
-- Reviewed and optimized database indexes.
-- Removed redundant indexes where primary-key indexes already provide the required indexing.
-- Verified database schema changes directly in PostgreSQL.
-
-#### 4. Database Tables
-
-The following application tables have been created:
+#### Application Database Tables
 
 | Table | Purpose |
 |---|---|
-| `companies` | Stores company information and account activation status. |
+| `companies` | Stores company information and activation status. |
 | `employees` | Stores employee details, hashed passwords, roles, and company association. |
-| `products` | Stores company products, descriptions, and activation status. |
-| `feedbacks` | Stores customer feedback, associated products, status, assignment, and submission timestamp. |
-| `ai_analyses` | Stores AI-generated sentiment, category, priority, issue summary, and suggested response, along with employee review and approval details. |
+| `products` | Stores product information and activation status. |
+| `feedbacks` | Stores customer feedback, product association, status, assignment, and timestamps. |
+| `ai_analyses` | Stores AI analysis results and employee review and approval information. |
 
-Alembic also maintains the `alembic_version` table to track applied database migrations.
+#### Database Relationships
+- Employees belong to a company.
+- Products belong to a company.
+- Feedback belongs to a company.
+- Feedback can optionally be associated with a product.
+- Feedback can optionally be assigned to an employee.
+- Each feedback can have one AI analysis.
+- AI analysis records employee approval and priority-update information.
 
-#### 5. Database Constraints and Indexes
-
-- Primary keys and foreign key relationships.
-- Unique constraint on company email.
-- Unique constraint on employee email.
+#### Database Constraints
+- Primary keys and foreign keys.
+- Unique company email and employee email constraints.
 - Unique feedback-to-AI-analysis relationship.
 - Employee role CHECK constraint:
   - Admin
@@ -94,49 +95,51 @@ Alembic also maintains the `alembic_version` table to track applied database mig
   - High
   - Normal
 - AI final-priority CHECK constraint.
-- Indexes for feedback assignment, product filtering, and status/date-based queries.
+
+#### Database Index Optimization
+- Added indexes to support feedback assignment and product filtering.
+- Added a composite index for feedback status and creation date.
+- Reviewed primary-key and unique-constraint indexes.
 - Removed redundant indexes on primary-key columns.
+- Verified the resulting database indexes in PostgreSQL.
 
-#### 6. Feedback APIs
+#### Alembic Migration Management
+- Created and applied database migrations using Alembic.
+- Verified migration history and database schema.
+- Confirmed that the database is synchronized with the latest migration.
 
-Implemented the following endpoints:
+**Latest migration revision:** `48d68ab1104d`
 
-- `POST /feedbacks` — Creates customer feedback and stores it in PostgreSQL.
-- `GET /feedbacks` — Retrieves all stored feedback records.
-- `GET /feedbacks/{feedback_id}` — Retrieves an individual feedback record.
-- HTTP 404 handling for feedback IDs that do not exist.
+### Phase 6: Backend Development — Next
+Planned implementation:
 
-Created a Pydantic schema for feedback input validation.
+- Employee authentication using JWT.
+- Secure password hashing.
+- Role-based access control.
+- Employee management APIs.
+- Product management APIs.
+- Feedback management and assignment APIs.
+- Feedback filtering, sorting, and pagination.
+- Company-level access restrictions.
 
-Successfully tested feedback creation and retrieval using Swagger UI and verified stored records directly in PostgreSQL.
+### Phase 7: Testing
+- Unit testing using Pytest.
+- Integration testing.
+- API and authorization testing.
+- Database operation testing.
 
-## Database Design
+### Phase 8: Deployment
+- Docker configuration.
+- GitHub Actions for automated test execution.
+- Application deployment.
 
-### Main Relationships
+### Phase 9: Portfolio Documentation
+- Complete project documentation.
+- API documentation.
+- Architecture and database design documentation.
+- Project demonstration and interview preparation.
 
-- `employees.company_id` references `companies.id`.
-- `products.company_id` references `companies.id`.
-- `feedbacks.company_id` references `companies.id`.
-- `feedbacks.product_id` references `products.id` and is nullable to support general service feedback.
-- `feedbacks.assigned_to` references `employees.id` and is nullable.
-- `ai_analyses.feedback_id` references `feedbacks.id` and is unique.
-- `ai_analyses.approved_by` references `employees.id`.
-- `ai_analyses.priority_updated_by` references `employees.id`.
-
-### AI Analysis and Employee Review
-
-The database design supports:
-
-- AI-generated sentiment, category, and priority.
-- AI-generated issue summaries.
-- AI-suggested customer responses.
-- Employee-adjusted priority while preserving the original AI priority.
-- Employee-edited and approved responses.
-- Approval tracking through employee ID and timestamp.
-
-The original AI-suggested response is preserved separately from the employee-approved final response.
-
-## API Endpoints
+## Currently Implemented API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -146,53 +149,21 @@ The original AI-suggested response is preserved separately from the employee-app
 | GET | `/feedbacks` | Retrieves all stored feedback records. |
 | GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
 
-## Planned Development
+## AI Analysis Workflow — Planned
 
-### 1. Authentication and Authorization
-- JWT-based employee authentication.
-- Secure password hashing.
-- Role-based access control.
-- Company-level access restrictions.
+The platform is designed to analyze customer feedback using an external LLM API.
 
-### 2. Employee Management
-- Create and retrieve employee accounts.
-- Update employee details and roles.
-- Activate and deactivate employee accounts.
+Planned AI capabilities:
 
-### 3. Product Management
-- Create and retrieve products.
-- Update product information.
-- Activate and deactivate products.
-
-### 4. Feedback Management
-- Update feedback details.
-- Assign feedback to employees.
-- Update feedback status.
-- Filter, sort, and paginate feedback records.
-- Support both product-specific and general service feedback.
-
-### 5. AI-Powered Feedback Analysis
 - Sentiment analysis.
 - Feedback category detection.
 - Priority classification.
-- Issue summarization.
-- Suggested customer responses.
-- Store AI analysis results in PostgreSQL.
-- Employee review and approval workflow.
+- Main issue summarization.
+- Suggested customer response generation.
+- Employee review and approval of AI-generated responses.
+- Employee priority overrides while preserving the original AI classification.
 
-### 6. Analytics and Reporting
-- Overall feedback statistics.
-- Sentiment distribution.
-- Category-wise feedback analysis.
-- Priority distribution.
-- Product-level feedback analytics.
-- Identification of recurring customer issues.
-
-### 7. Testing and Deployment
-- Unit and integration testing using Pytest.
-- Docker configuration.
-- GitHub Actions for automated test execution.
-- Deployment configuration.
+AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers.
 
 ## Running the Backend
 
@@ -220,7 +191,7 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root and configure the PostgreSQL connection string.
 
-Do not commit `.env` or expose database credentials.
+Keep database credentials private and do not commit the `.env` file.
 
 ### 5. Apply Database Migrations
 
@@ -236,18 +207,26 @@ uvicorn app.main:app --reload
 
 ### 7. Open Swagger UI
 
-Visit:
-
 http://127.0.0.1:8000/docs
 
-## Project Status
+## Database Configuration
 
-**Current stage:** Database Design completed; backend development is in progress.
-
-The FastAPI application, PostgreSQL integration, SQLAlchemy configuration, Alembic migrations, five application database tables, database constraints, index optimizations, and basic feedback APIs have been implemented.
-
-The next development stages focus on authentication, role-based authorization, employee and product management, feedback workflows, AI integration, analytics, automated testing, and deployment.
+- Database: `customer_feedback_db`
+- PostgreSQL version: 19
+- Default port: 5432
+- ORM: SQLAlchemy 2.0
+- Migration tool: Alembic
 
 ## Repository
 
 GitHub: https://github.com/Santosh10844/customer-feedback-platform
+
+## Current Project Status
+
+Requirements gathering, SRS documentation, technology selection, system architecture, and database design have been completed.
+
+The database contains five application tables with their relationships, constraints, and optimized indexes. The database schema is managed through Alembic migrations and is synchronized with the latest migration revision.
+
+Basic feedback creation and retrieval APIs have been implemented and tested using Swagger UI.
+
+**Next milestone:** Phase 6 — Backend Development, beginning with authentication and authorization.
