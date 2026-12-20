@@ -27,7 +27,7 @@ class AIAnalysis(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
 
     feedback_id: Mapped[int] = mapped_column(
         ForeignKey("feedbacks.id"),
