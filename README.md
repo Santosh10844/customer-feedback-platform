@@ -4,7 +4,7 @@
 
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
-The platform uses FastAPI and PostgreSQL, with an AI-powered workflow planned to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
+The platform uses FastAPI and PostgreSQL, with an AI-powered workflow designed to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
 
 The application follows a single-company architecture with three employee roles: Admin, Manager, and Support.
 
@@ -24,18 +24,22 @@ The application follows a single-company architecture with three employee roles:
 ## Project Progress
 
 ### Phase 1: Requirements Gathering — Completed
+
 - Defined the project objectives and requirements.
 - Finalized the feedback management and AI analysis features.
 - Established the employee roles and feedback workflow.
 
 ### Phase 2: SRS Documentation — Completed
+
 - Prepared the Software Requirements Specification.
 - Documented functional requirements and planned system features.
 
 ### Phase 3: Technology Selection — Completed
+
 - Selected Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Pydantic, and other supporting technologies.
 
 ### Phase 4: System Architecture — Completed
+
 - Finalized the single-company application architecture.
 - Defined the main database entities and their relationships.
 - Planned the authentication, authorization, feedback, AI analysis, and analytics modules.
@@ -43,6 +47,7 @@ The application follows a single-company architecture with three employee roles:
 ### Phase 5: Database Design — Completed
 
 #### Database Setup
+
 - Installed and configured PostgreSQL 19.
 - Created the `customer_feedback_db` database.
 - Integrated PostgreSQL with FastAPI using SQLAlchemy.
@@ -60,6 +65,7 @@ The application follows a single-company architecture with three employee roles:
 | `ai_analyses` | Stores AI analysis results and employee review and approval information. |
 
 #### Database Relationships
+
 - Employees belong to a company.
 - Products belong to a company.
 - Feedback belongs to a company.
@@ -69,6 +75,7 @@ The application follows a single-company architecture with three employee roles:
 - AI analysis records employee approval and priority-update information.
 
 #### Database Constraints
+
 - Primary keys and foreign keys.
 - Unique company email and employee email constraints.
 - Unique feedback-to-AI-analysis relationship.
@@ -97,6 +104,7 @@ The application follows a single-company architecture with three employee roles:
 - AI final-priority CHECK constraint.
 
 #### Database Index Optimization
+
 - Added indexes to support feedback assignment and product filtering.
 - Added a composite index for feedback status and creation date.
 - Reviewed primary-key and unique-constraint indexes.
@@ -104,40 +112,88 @@ The application follows a single-company architecture with three employee roles:
 - Verified the resulting database indexes in PostgreSQL.
 
 #### Alembic Migration Management
+
 - Created and applied database migrations using Alembic.
 - Verified migration history and database schema.
 - Confirmed that the database is synchronized with the latest migration.
 
 **Latest migration revision:** `48d68ab1104d`
 
-### Phase 6: Backend Development — Next
-Planned implementation:
+### Phase 6: Backend Development — In Progress
 
-- Employee authentication using JWT.
-- Secure password hashing.
-- Role-based access control.
-- Employee management APIs.
-- Product management APIs.
-- Feedback management and assignment APIs.
-- Feedback filtering, sorting, and pagination.
-- Company-level access restrictions.
+#### 6.1 Authentication and Security Utilities — Implemented
 
-### Phase 7: Testing
-- Unit testing using Pytest.
-- Integration testing.
-- API and authorization testing.
-- Database operation testing.
+- Implemented secure password hashing using Argon2.
+- Implemented password verification against stored password hashes.
+- Implemented JWT access token generation.
+- Configured JWT token expiration to 30 minutes.
+- Implemented JWT decoding and signature verification.
+- Added exception handling for invalid and expired tokens.
+- Created `test_security.py` to manually verify password hashing, password verification, JWT generation, JWT decoding, and invalid-token handling.
+- Pushed the authentication utility implementation to GitHub.
 
-### Phase 8: Deployment
-- Docker configuration.
-- GitHub Actions for automated test execution.
-- Application deployment.
+#### 6.2 Authentication Integration — Upcoming
 
-### Phase 9: Portfolio Documentation
+- Integrate JWT authentication with FastAPI using dependencies.
+- Implement employee login and authentication.
+- Implement role-based access control for Admin, Manager, and Support.
+- Protect restricted API endpoints.
+
+#### 6.3 Employee and Product Management — Upcoming
+
+- Implement employee management APIs.
+- Implement product management APIs.
+- Enforce company-level access restrictions within the single-company architecture.
+
+#### 6.4 Feedback Management — Partially Implemented
+
+- Implemented customer feedback creation.
+- Implemented retrieval of all feedback records.
+- Implemented retrieval of individual feedback records.
+- Implement feedback assignment and status management.
+- Implement feedback filtering, sorting, and pagination.
+
+### Phase 7: AI Integration — Planned
+
+- Integrate an external LLM API.
+- Implement sentiment analysis.
+- Implement feedback category detection.
+- Implement priority classification.
+- Generate summaries of customer issues.
+- Generate suggested customer responses.
+- Store AI analysis results in the `ai_analyses` table.
+- Support employee review and approval of AI-generated responses.
+- Support employee priority overrides while preserving the original AI classification.
+
+AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers. Only the employee-approved `final_response` will be sent to the customer.
+
+### Phase 8: Analytics — Planned
+
+- Implement feedback analytics.
+- Track feedback by status, category, sentiment, and priority.
+- Provide insights into customer feedback trends.
+
+### Phase 9: Testing and Security — In Progress / Planned
+
+- Continue security utility verification.
+- Implement unit testing using Pytest.
+- Implement integration testing.
+- Implement API and authorization testing.
+- Implement database operation testing.
+- Validate authentication and access-control behavior.
+
+### Phase 10: Deployment — Planned
+
+- Configure Docker for application containerization.
+- Set up GitHub Actions for automated test execution.
+- Deploy the application.
+
+### Phase 11: Portfolio Documentation — Planned
+
 - Complete project documentation.
-- API documentation.
-- Architecture and database design documentation.
-- Project demonstration and interview preparation.
+- Maintain API documentation.
+- Document architecture and database design.
+- Prepare project demonstration and interview explanations.
 
 ## Currently Implemented API Endpoints
 
@@ -162,6 +218,14 @@ Planned AI capabilities:
 - Suggested customer response generation.
 - Employee review and approval of AI-generated responses.
 - Employee priority overrides while preserving the original AI classification.
+
+The `ai_analyses` table will store the original AI-generated analysis and employee decisions, including:
+
+- `final_response`
+- `approved_by`
+- `approved_at`
+- `final_priority`
+- `priority_updated_by`
 
 AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers.
 
@@ -189,9 +253,9 @@ pip install -r requirements.txt
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root and configure the PostgreSQL connection string.
+Create a `.env` file in the project root and configure the PostgreSQL connection string and required security settings.
 
-Keep database credentials private and do not commit the `.env` file.
+Keep database credentials and secret keys private. Never commit the `.env` file.
 
 ### 5. Apply Database Migrations
 
@@ -225,8 +289,10 @@ GitHub: https://github.com/Santosh10844/customer-feedback-platform
 
 Requirements gathering, SRS documentation, technology selection, system architecture, and database design have been completed.
 
-The database contains five application tables with their relationships, constraints, and optimized indexes. The database schema is managed through Alembic migrations and is synchronized with the latest migration revision.
+The PostgreSQL database contains five application tables with their relationships, constraints, and indexes. Database schema management is handled through Alembic migrations and is synchronized with the latest migration revision.
 
 Basic feedback creation and retrieval APIs have been implemented and tested using Swagger UI.
 
-**Next milestone:** Phase 6 — Backend Development, beginning with authentication and authorization.
+Authentication and security utilities have been implemented using Argon2 and JWT. Password hashing, password verification, token generation, token decoding, and invalid-token handling have been manually verified.
+
+**Next milestone:** Integrate JWT authentication with FastAPI using dependencies, followed by employee login and role-based access control.
