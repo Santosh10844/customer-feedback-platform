@@ -1,3 +1,5 @@
+
+
 # AI-Powered Customer Feedback Management Platform
 
 ## Project Overview
@@ -130,22 +132,30 @@ The application follows a single-company architecture with three employee roles:
 - Implemented JWT decoding and signature verification.
 - Added exception handling for invalid and expired tokens.
 - Created `test_security.py` to manually verify password hashing, password verification, JWT generation, JWT decoding, and invalid-token handling.
-- Pushed the authentication utility implementation to GitHub.
 
-#### 6.2 Authentication Integration — Upcoming
+#### 6.2 Authentication Dependencies — Implemented
 
-- Integrate JWT authentication with FastAPI using dependencies.
-- Implement employee login and authentication.
+- Created `dependencies.py` for employee authentication.
+- Implemented JWT extraction using `OAuth2PasswordBearer`.
+- Integrated JWT validation using the existing security utilities.
+- Extracted employee ID from the JWT `sub` claim.
+- Implemented employee retrieval from PostgreSQL using SQLAlchemy.
+- Added employee existence and active-account verification.
+- Implemented `get_current_employee()` to provide the authenticated employee object to protected FastAPI endpoints.
+
+#### 6.3 Login and Authorization — Upcoming
+
+- Implement the employee Login API using existing security utilities.
 - Implement role-based access control for Admin, Manager, and Support.
 - Protect restricted API endpoints.
 
-#### 6.3 Employee and Product Management — Upcoming
+#### 6.4 Employee and Product Management — Upcoming
 
 - Implement employee management APIs.
 - Implement product management APIs.
 - Enforce company-level access restrictions within the single-company architecture.
 
-#### 6.4 Feedback Management — Partially Implemented
+#### 6.5 Feedback Management — Partially Implemented
 
 - Implemented customer feedback creation.
 - Implemented retrieval of all feedback records.
@@ -185,7 +195,8 @@ AI-generated responses will not be sent automatically. Employees will review and
 ### Phase 10: Deployment — Planned
 
 - Configure Docker for application containerization.
-- Set up GitHub Actions for automated test execution.
+- Set up GitHub Actions CI to install dependencies and run Pytest on pushes and pull requests.
+- Configure automated deployment after successful CI.
 - Deploy the application.
 
 ### Phase 11: Portfolio Documentation — Planned
@@ -295,4 +306,7 @@ Basic feedback creation and retrieval APIs have been implemented and tested usin
 
 Authentication and security utilities have been implemented using Argon2 and JWT. Password hashing, password verification, token generation, token decoding, and invalid-token handling have been manually verified.
 
-**Next milestone:** Integrate JWT authentication with FastAPI using dependencies, followed by employee login and role-based access control.
+JWT authentication dependencies have also been implemented to extract and validate tokens, retrieve employees from PostgreSQL, and verify employee account status.
+
+**Next milestone:** Implement the employee Login API using the existing security utilities and authentication dependencies, followed by role-based access control and protected API endpoints.
+
