@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text, select
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_employee
+from app.core.dependencies import require_role
 from app.models.company import Company
 from app.models.feedback import Feedback
 from app.schemas.feedback import FeedbackCreate
@@ -56,7 +56,7 @@ def create_feedback(
 @app.get("/feedbacks")
 def get_feedbacks(
     db: Session = Depends(get_db),
-    current_employee = Depends(get_current_employee)
+    current_employee = Depends(require_role("Admin", "Manager"))
 ):
     result = db.scalars(select(Feedback)).all()
 
