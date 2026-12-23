@@ -1,5 +1,3 @@
-
-
 # AI-Powered Customer Feedback Management Platform
 
 ## Project Overview
@@ -143,11 +141,19 @@ The application follows a single-company architecture with three employee roles:
 - Added employee existence and active-account verification.
 - Implemented `get_current_employee()` to provide the authenticated employee object to protected FastAPI endpoints.
 
-#### 6.3 Login and Authorization — Upcoming
+#### 6.3 Login and Authorization — Partially Implemented
 
-- Implement the employee Login API using existing security utilities.
+- Implemented the employee Login API using existing security utilities.
+- Integrated `OAuth2PasswordRequestForm` for login credentials.
+- Implemented employee lookup using email.
+- Verified employee passwords against stored Argon2 hashes.
+- Added inactive employee account validation.
+- Generated JWT access tokens after successful authentication.
+- Integrated Swagger UI OAuth2 authorization.
+- Protected the `GET /feedbacks` endpoint using `get_current_employee()`.
+- Successfully tested login and authenticated feedback retrieval.
 - Implement role-based access control for Admin, Manager, and Support.
-- Protect restricted API endpoints.
+- Apply role-based restrictions to protected API endpoints.
 
 #### 6.4 Employee and Product Management — Upcoming
 
@@ -185,7 +191,10 @@ AI-generated responses will not be sent automatically. Employees will review and
 
 ### Phase 9: Testing and Security — In Progress / Planned
 
-- Continue security utility verification.
+- Manually verified password hashing and password verification.
+- Manually verified JWT generation, decoding, and invalid-token handling.
+- Successfully tested employee login through Swagger UI.
+- Successfully tested JWT authentication on the protected `GET /feedbacks` endpoint.
 - Implement unit testing using Pytest.
 - Implement integration testing.
 - Implement API and authorization testing.
@@ -212,8 +221,9 @@ AI-generated responses will not be sent automatically. Employees will review and
 |---|---|---|
 | GET | `/` | Basic application health check. |
 | GET | `/db-test` | Tests PostgreSQL connectivity. |
+| POST | `/auth/login` | Authenticates employees and generates JWT access tokens. |
 | POST | `/feedbacks` | Creates customer feedback. |
-| GET | `/feedbacks` | Retrieves all stored feedback records. |
+| GET | `/feedbacks` | Retrieves all stored feedback records. Requires JWT authentication. |
 | GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
 
 ## AI Analysis Workflow — Planned
@@ -308,5 +318,6 @@ Authentication and security utilities have been implemented using Argon2 and JWT
 
 JWT authentication dependencies have also been implemented to extract and validate tokens, retrieve employees from PostgreSQL, and verify employee account status.
 
-**Next milestone:** Implement the employee Login API using the existing security utilities and authentication dependencies, followed by role-based access control and protected API endpoints.
+The employee Login API has been implemented and tested successfully through Swagger UI. JWT access tokens are generated after successful login, and the `GET /feedbacks` endpoint is protected using JWT authentication. Authenticated feedback retrieval has been successfully verified.
 
+**Next milestone:** Implement role-based access control for Admin, Manager, and Support, followed by employee and product management APIs.
