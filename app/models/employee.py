@@ -44,7 +44,7 @@ class Employee(Base):
         Boolean,
         nullable=False,
         default=True,
-        server_default=text("Strue")
+        server_default=text("true")
     )
 
     company_id: Mapped[int] = mapped_column(
