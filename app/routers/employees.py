@@ -114,3 +114,26 @@ def update_employee(
     db.refresh(employee)
 
     return employee
+
+
+# Deactivate employee
+@router.patch("/{employee_id}/deactivate", response_model=EmployeeResponse)
+def deactivate_employee(
+    employee_id: int,
+    db: Session = Depends(get_db),
+    current_employee: Employee = Depends(require_role("Admin"))
+):
+    employee = db.get(Employee, employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Employee not found"
+        )
+
+    employee.is_active = False
+
+    db.commit()
+    db.refresh(employee)
+
+    return employee
