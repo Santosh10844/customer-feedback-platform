@@ -9,7 +9,7 @@ from app.models.company import Company
 from app.models.feedback import Feedback
 from app.schemas.feedback import FeedbackCreate
 from app.routers.auth import auth_router
-
+from app.routers import employees
 
 app = FastAPI(
     title="Customer Feedback Management Platform",
@@ -18,7 +18,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
-
+app.include_router(employees.router)
 
 @app.get("/")
 def home():
