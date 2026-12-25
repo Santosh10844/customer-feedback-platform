@@ -153,19 +153,33 @@ The application follows a single-company architecture with three employee roles:
 - Protected the `GET /feedbacks` endpoint using JWT authentication.
 - Implemented reusable role-based access control using `require_role()` and `role_checker()`.
 - Restricted `GET /feedbacks` access to Admin and Manager employees.
+- Applied role-based access control to employee management APIs, restricting access to Admin employees.
 - Successfully tested role-based access through Swagger UI:
   - Admin — 200 OK.
   - Manager — 200 OK.
   - Support — 403 Forbidden.
-- Verified that authenticated employees without the required role cannot access the protected endpoint.
+- Verified that authenticated employees without the required role cannot access protected endpoints.
 
-#### 6.4 Employee and Product Management — Upcoming
+#### 6.4 Employee Management — Implemented
 
-- Implement employee management APIs.
-- Implement product management APIs.
-- Enforce company-level access restrictions within the single-company architecture.
+- Implemented employee creation API (Admin only).
+- Implemented retrieval of all employees (Admin only).
+- Implemented retrieval of individual employees by ID (Admin only).
+- Implemented employee details update API using PUT (Admin only).
+- Added duplicate email validation during employee creation and updates.
+- Implemented employee role validation for Admin, Manager, and Support.
+- Integrated secure password hashing during employee creation.
+- Successfully tested employee creation, retrieval, and update APIs through Swagger UI.
+- Verified duplicate email handling and role-based access restrictions.
 
-#### 6.5 Feedback Management — Partially Implemented
+#### 6.5 Product Management — Upcoming
+
+- Implement product creation API.
+- Implement product retrieval APIs.
+- Implement product update and activation management.
+- Restrict product management operations to authorized employees.
+
+#### 6.6 Feedback Management — Partially Implemented
 
 - Implemented customer feedback creation.
 - Implemented retrieval of all feedback records.
@@ -201,7 +215,9 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Successfully tested JWT authentication on the protected `GET /feedbacks` endpoint.
 - Successfully tested role-based authorization for Admin, Manager, and Support.
 - Verified that Admin and Manager receive 200 OK and Support receives 403 Forbidden on `GET /feedbacks`.
-- Implement unit testing using Pytest.
+- Successfully tested employee creation, retrieval, and update APIs.
+- Verified duplicate employee email handling.
+- Implement unit testing with Pytest.
 - Implement integration testing.
 - Expand API and authorization testing.
 - Implement database operation testing.
@@ -228,6 +244,10 @@ AI-generated responses will not be sent automatically. Employees will review and
 | GET | `/` | Basic application health check. |
 | GET | `/db-test` | Tests PostgreSQL connectivity. |
 | POST | `/auth/login` | Authenticates employees and generates JWT access tokens. |
+| POST | `/employees/` | Creates a new employee. Requires Admin role. |
+| GET | `/employees/` | Retrieves all employees. Requires Admin role. |
+| GET | `/employees/{employee_id}` | Retrieves an individual employee by ID. Requires Admin role. |
+| PUT | `/employees/{employee_id}` | Updates employee name, email, and role. Requires Admin role. |
 | POST | `/feedbacks` | Creates customer feedback. |
 | GET | `/feedbacks` | Retrieves all stored feedback records. Requires JWT authentication and Admin or Manager role. |
 | GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
@@ -328,4 +348,6 @@ The employee Login API has been implemented and tested successfully through Swag
 
 Role-based access control has been implemented using reusable FastAPI dependencies. Access to `GET /feedbacks` is restricted to Admin and Manager employees. Testing through Swagger UI confirmed successful access for Admin and Manager (200 OK) and denied access for Support (403 Forbidden).
 
-**Next milestone:** Implement employee and product management APIs, followed by further feedback management features.
+Employee Management APIs have been implemented and tested through Swagger UI. Admin employees can create, retrieve, list, and update employee accounts. Duplicate email validation and role-based access restrictions have also been verified.
+
+**Next milestone:** Complete employee management with account deactivation, followed by product management APIs and further feedback management features.
