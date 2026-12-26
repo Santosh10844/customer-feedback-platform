@@ -56,7 +56,7 @@ The application follows a single-company architecture with three employee roles:
 
 #### Application Database Tables
 
-| **Table** | **Purpose** |
+| Table | Purpose |
 |---|---|
 | `companies` | Stores company information and activation status. |
 | `employees` | Stores employee details, hashed passwords, roles, and company association. |
@@ -79,6 +79,7 @@ The application follows a single-company architecture with three employee roles:
 - Primary keys and foreign keys.
 - Unique company email and employee email constraints.
 - Unique feedback-to-AI-analysis relationship.
+- Unique product name within a company using the composite unique constraint `uq_product_name_company` on `product_name` and `company_id`.
 - Employee role CHECK constraint:
   - Admin
   - Manager
@@ -117,7 +118,7 @@ The application follows a single-company architecture with three employee roles:
 - Verified migration history and database schema.
 - Confirmed that the database is synchronized with the latest migration.
 
-**Latest migration revision:** `48d68ab1104d`
+**Latest migration revision:** `96f42d93d869`
 
 ### Phase 6: Backend Development — In Progress
 
@@ -176,12 +177,22 @@ The application follows a single-company architecture with three employee roles:
 - Verified employee deactivation directly in PostgreSQL.
 - Verified duplicate email handling and role-based access restrictions.
 
-#### 6.5 Product Management — Upcoming
+#### 6.5 Product Management — Implemented
 
-- Implement product creation API.
-- Implement product retrieval APIs.
-- Implement product update and activation management.
-- Restrict product management operations to authorized employees.
+- Implemented product creation API (Admin only).
+- Implemented retrieval of all products belonging to the Admin's company.
+- Implemented retrieval of individual products by ID.
+- Implemented product update API using PUT.
+- Implemented product deactivation API using PATCH.
+- Added duplicate product-name validation during product creation and updates.
+- Implemented product deactivation by setting `is_active` to `false` instead of deleting the product record.
+- Added a database-level composite unique constraint on `product_name` and `company_id` to prevent duplicate product names within the same company.
+- Successfully tested all five Product Management APIs through Swagger UI.
+- Verified duplicate product-name handling (409 Conflict).
+- Verified non-existent product handling (404 Not Found).
+- Verified product creation, retrieval, and updates.
+- Verified updated product records directly in PostgreSQL.
+- Verified product deactivation and active-status changes.
 
 #### 6.6 Feedback Management — Partially Implemented
 
@@ -222,6 +233,10 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Successfully tested employee creation, retrieval, update, and deactivation APIs.
 - Verified employee deactivation in PostgreSQL.
 - Verified duplicate employee email handling.
+- Successfully tested all five Product Management APIs.
+- Verified duplicate product-name handling and non-existent product handling.
+- Verified product creation, retrieval, updates, and deactivation.
+- Verified product records and updates directly in PostgreSQL.
 - Implement unit testing with Pytest.
 - Implement integration testing.
 - Expand API and authorization testing.
@@ -244,7 +259,7 @@ AI-generated responses will not be sent automatically. Employees will review and
 
 ## Currently Implemented API Endpoints
 
-| **Method** | **Endpoint** | **Description** |
+| Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | Basic application health check. |
 | GET | `/db-test` | Tests PostgreSQL connectivity. |
@@ -254,6 +269,11 @@ AI-generated responses will not be sent automatically. Employees will review and
 | GET | `/employees/{employee_id}` | Retrieves an individual employee by ID. Requires Admin role. |
 | PUT | `/employees/{employee_id}` | Updates employee name, email, and role. Requires Admin role. |
 | PATCH | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role. |
+| POST | `/products/` | Creates a new product. Requires Admin role. |
+| GET | `/products/` | Retrieves all products belonging to the Admin's company. Requires Admin role. |
+| GET | `/products/{product_id}` | Retrieves an individual product by ID. Requires Admin role. |
+| PUT | `/products/{product_id}` | Updates product name and description. Requires Admin role. |
+| PATCH | `/products/{product_id}/deactivate` | Deactivates a product by setting `is_active` to `false`. Requires Admin role. |
 | POST | `/feedbacks` | Creates customer feedback. |
 | GET | `/feedbacks` | Retrieves all stored feedback records. Requires JWT authentication and Admin or Manager role. |
 | GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
@@ -342,7 +362,7 @@ GitHub: https://github.com/Santosh10844/customer-feedback-platform
 
 Requirements gathering, SRS documentation, technology selection, system architecture, and database design have been completed.
 
-The PostgreSQL database contains five application tables with their relationships, constraints, and indexes. Database schema management is handled through Alembic migrations and is synchronized with the latest migration revision.
+The PostgreSQL database contains five application tables with their relationships, constraints, and indexes. Database schema management is handled through Alembic migrations and is synchronized with the latest migration revision, `96f42d93d869`.
 
 Basic feedback creation and retrieval APIs have been implemented and tested using Swagger UI.
 
@@ -350,10 +370,12 @@ Authentication and security utilities have been implemented using Argon2 and JWT
 
 JWT authentication dependencies have also been implemented to extract and validate tokens, retrieve employees from PostgreSQL, and verify employee account status.
 
-The employee Login API has been implemented and tested successfully through Swagger UI. JWT access tokens are generated after successful login, and the `GET /feedbacks` endpoint is protected using JWT authentication.
+The employee Login API has been implemented and tested successfully through Swagger UI. JWT access tokens are generated after successful authentication, and the `GET /feedbacks` endpoint is protected using JWT authentication.
 
 Role-based access control has been implemented using reusable FastAPI dependencies. Access to `GET /feedbacks` is restricted to Admin and Manager employees. Testing through Swagger UI confirmed successful access for Admin and Manager (200 OK) and denied access for Support (403 Forbidden).
 
 Employee Management APIs have been implemented and tested. Admin employees can create, retrieve, list, update, and deactivate employee accounts. Duplicate email validation, role-based access restrictions, and employee deactivation have been verified. Deactivated employee records are retained in PostgreSQL with `is_active` set to `false`.
 
-**Next milestone:** Product Management APIs, followed by the remaining Feedback Management features.
+Product Management APIs have also been implemented and tested successfully. Admin employees can create, retrieve, list, update, and deactivate products. Duplicate product-name validation, database-level composite unique constraints, and non-existent product handling have been implemented and verified. Product updates and deactivation are persisted in PostgreSQL.
+
+**Next milestone:** Complete the remaining Feedback Management features, followed by AI Integration.
