@@ -1,0 +1,152 @@
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.dependencies import require_role
+from app.models.feedback import Feedback
+from app.models.employee import Employee
+from app.schemas.feedback import (
+    FeedbackCreate,
+    FeedbackResponse,
+    FeedbackAssignment,
+    FeedbackStatusUpdate
+)
+
+
+router = APIRouter(
+    prefix="/feedbacks",
+    tags=["Feedbacks"]
+)
+
+
+# Create feedback
+@router.post("/", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED)
+def create_feedback(
+    feedback_data: FeedbackCreate,
+    db: Session = Depends(get_db)
+):
+    new_feedback = Feedback(**feedback_data.model_dump())
+
+    db.add(new_feedback)
+    db.commit()
+    db.refresh(new_feedback)
+
+    return new_feedback
+
+
+# Get all feedbacks
+@router.get("/", response_model=list[FeedbackResponse])
+def get_feedbacks(
+    db: Session = Depends(get_db),
+    current_employee: Employee = Depends(require_role("Admin", "Manager"))
+):
+    feedbacks = db.scalars(
+        select(Feedback).where(
+            Feedback.company_id == current_employee.company_id
+        )
+    ).all()
+
+    return feedbacks
+
+
+# Get feedback by ID
+@router.get("/{feedback_id}", response_model=FeedbackResponse)
+def get_feedback_by_id(
+    feedback_id: int,
+    db: Session = Depends(get_db),
+    current_employee: Employee = Depends(require_role("Admin", "Manager"))
+):
+    feedback = db.scalar(
+        select(Feedback).where(
+            Feedback.id == feedback_id,
+            Feedback.company_id == current_employee.company_id
+        )
+    )
+
+    if feedback is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feedback not found"
+        )
+
+    return feedback
+
+
+# Assign feedback to employee
+@router.patch("/{feedback_id}/assign", response_model=FeedbackResponse)
+def assign_feedback(
+    feedback_id: int,
+    assignment_data: FeedbackAssignment,
+    db: Session = Depends(get_db),
+    current_employee: Employee = Depends(require_role("Admin", "Manager"))
+):
+    feedback = db.scalar(
+        select(Feedback).where(
+            Feedback.id == feedback_id,
+            Feedback.company_id == current_employee.company_id
+        )
+    )
+
+    if feedback is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feedback not found"
+        )
+
+    employee = db.scalar(
+        select(Employee).where(
+            Employee.id == assignment_data.employee_id,
+            Employee.company_id == current_employee.company_id,
+            Employee.is_active == True
+        )
+    )
+
+    if employee is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Active employee not found"
+        )
+
+    feedback.assigned_to = employee.id
+
+    db.commit()
+    db.refresh(feedback)
+
+    return feedback
+
+
+# Update feedback status
+@router.patch("/{feedback_id}/status", response_model=FeedbackResponse)
+def update_feedback_status(
+    feedback_id: int,
+    status_data: FeedbackStatusUpdate,
+    db: Session = Depends(get_db),
+    current_employee: Employee = Depends(require_role("Admin", "Manager"))
+):
+    feedback = db.scalar(
+        select(Feedback).where(
+            Feedback.id == feedback_id,
+            Feedback.company_id == current_employee.company_id
+        )
+    )
+
+    if feedback is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feedback not found"
+        )
+
+    if status_data.status not in ["Pending", "In Progress", "Resolved"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid feedback status"
+        )
+
+    feedback.status = status_data.status
+
+    db.commit()
+    db.refresh(feedback)
+
+    return feedback
