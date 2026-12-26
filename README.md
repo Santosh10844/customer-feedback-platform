@@ -56,7 +56,7 @@ The application follows a single-company architecture with three employee roles:
 
 #### Application Database Tables
 
-| Table | Purpose |
+| **Table** | **Purpose** |
 |---|---|
 | `companies` | Stores company information and activation status. |
 | `employees` | Stores employee details, hashed passwords, roles, and company association. |
@@ -166,10 +166,14 @@ The application follows a single-company architecture with three employee roles:
 - Implemented retrieval of all employees (Admin only).
 - Implemented retrieval of individual employees by ID (Admin only).
 - Implemented employee details update API using PUT (Admin only).
+- Implemented employee account deactivation API using PATCH (Admin only).
 - Added duplicate email validation during employee creation and updates.
 - Implemented employee role validation for Admin, Manager, and Support.
 - Integrated secure password hashing during employee creation.
-- Successfully tested employee creation, retrieval, and update APIs through Swagger UI.
+- Implemented employee deactivation by setting `is_active` to `false` instead of deleting the employee record.
+- Inactive employee accounts are prevented from authenticating through the authentication dependency.
+- Successfully tested employee creation, retrieval, update, and deactivation APIs.
+- Verified employee deactivation directly in PostgreSQL.
 - Verified duplicate email handling and role-based access restrictions.
 
 #### 6.5 Product Management — Upcoming
@@ -215,7 +219,8 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Successfully tested JWT authentication on the protected `GET /feedbacks` endpoint.
 - Successfully tested role-based authorization for Admin, Manager, and Support.
 - Verified that Admin and Manager receive 200 OK and Support receives 403 Forbidden on `GET /feedbacks`.
-- Successfully tested employee creation, retrieval, and update APIs.
+- Successfully tested employee creation, retrieval, update, and deactivation APIs.
+- Verified employee deactivation in PostgreSQL.
 - Verified duplicate employee email handling.
 - Implement unit testing with Pytest.
 - Implement integration testing.
@@ -239,7 +244,7 @@ AI-generated responses will not be sent automatically. Employees will review and
 
 ## Currently Implemented API Endpoints
 
-| Method | Endpoint | Description |
+| **Method** | **Endpoint** | **Description** |
 |---|---|---|
 | GET | `/` | Basic application health check. |
 | GET | `/db-test` | Tests PostgreSQL connectivity. |
@@ -248,6 +253,7 @@ AI-generated responses will not be sent automatically. Employees will review and
 | GET | `/employees/` | Retrieves all employees. Requires Admin role. |
 | GET | `/employees/{employee_id}` | Retrieves an individual employee by ID. Requires Admin role. |
 | PUT | `/employees/{employee_id}` | Updates employee name, email, and role. Requires Admin role. |
+| PATCH | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role. |
 | POST | `/feedbacks` | Creates customer feedback. |
 | GET | `/feedbacks` | Retrieves all stored feedback records. Requires JWT authentication and Admin or Manager role. |
 | GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
@@ -348,6 +354,6 @@ The employee Login API has been implemented and tested successfully through Swag
 
 Role-based access control has been implemented using reusable FastAPI dependencies. Access to `GET /feedbacks` is restricted to Admin and Manager employees. Testing through Swagger UI confirmed successful access for Admin and Manager (200 OK) and denied access for Support (403 Forbidden).
 
-Employee Management APIs have been implemented and tested through Swagger UI. Admin employees can create, retrieve, list, and update employee accounts. Duplicate email validation and role-based access restrictions have also been verified.
+Employee Management APIs have been implemented and tested. Admin employees can create, retrieve, list, update, and deactivate employee accounts. Duplicate email validation, role-based access restrictions, and employee deactivation have been verified. Deactivated employee records are retained in PostgreSQL with `is_active` set to `false`.
 
-**Next milestone:** Complete employee management with account deactivation, followed by product management APIs and further feedback management features.
+**Next milestone:** Product Management APIs, followed by the remaining Feedback Management features.

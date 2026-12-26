@@ -1,5 +1,5 @@
 
-from sqlalchemy import String, Text, ForeignKey, Boolean, text
+from sqlalchemy import String, Text, ForeignKey, Boolean, text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -7,6 +7,14 @@ from app.core.database import Base
 
 class Product(Base):
     __tablename__ = "products"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "product_name",
+            "company_id",
+            name="uq_product_name_company"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True
