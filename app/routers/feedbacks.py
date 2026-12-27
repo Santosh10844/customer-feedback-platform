@@ -1,12 +1,14 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+from typing import Literal
 
 from app.core.database import get_db
 from app.core.dependencies import require_role
 from app.models.feedback import Feedback
 from app.models.employee import Employee
+from app.models.ai_analysis import AIAnalysis
 from app.schemas.feedback import (
     FeedbackCreate,
     FeedbackResponse,
@@ -36,21 +38,68 @@ def create_feedback(
     return new_feedback
 
 
-# Get all feedbacks
+# Get all feedbacks with filtering
 @router.get("/", response_model=list[FeedbackResponse])
 def get_feedbacks(
+    feedback_status: Literal["Pending", "In Progress", "Resolved"] | None = Query(default=None, alias="status"),
+    priority: Literal["Critical", "High", "Normal"] | None = Query(default=None),
+    category: Literal[
+        "Delivery",
+        "Product Quality",
+        "Payment",
+        "Customer Support",
+        "App & Technical Issues"
+    ] | None = Query(default=None),
+
+     sort_by: Literal["newest", "oldest"] = Query(default="newest"),
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     current_employee: Employee = Depends(require_role("Admin", "Manager"))
 ):
-    feedbacks = db.scalars(
-        select(Feedback).where(
+    query = (
+        select(Feedback)
+        .outerjoin(
+            AIAnalysis,
+            AIAnalysis.feedback_id == Feedback.id
+        )
+        .where(
             Feedback.company_id == current_employee.company_id
         )
-    ).all()
+    )
+
+    if feedback_status is not None:
+        query = query.where(
+            Feedback.status == feedback_status
+        )
+
+    if priority is not None:
+        query = query.where(
+            func.coalesce(
+                AIAnalysis.final_priority,
+                AIAnalysis.priority
+            ) == priority
+        )
+
+    if category is not None:
+        query = query.where(
+            AIAnalysis.category == category
+        )
+     # Sorting
+    if sort_by == "newest":
+        query = query.order_by(Feedback.created_at.desc())
+    else:
+        query = query.order_by(Feedback.created_at.asc())
+     
+    query = query.limit(limit).offset(offset)
+    feedbacks = db.scalars(query).all()
+
+    # Execute query
+    feedbacks = db.scalars(query).all()
 
     return feedbacks
 
-
+ 
 # Get feedback by ID
 @router.get("/{feedback_id}", response_model=FeedbackResponse)
 def get_feedback_by_id(

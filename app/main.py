@@ -2,6 +2,11 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
+from app.models.company import Company
+from app.models.employee import Employee
+from app.models.product import Product
+from app.models.feedback import Feedback
+from app.models.ai_analysis import AIAnalysis
 
 from app.core.database import get_db
 from app.routers.auth import auth_router
