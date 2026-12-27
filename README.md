@@ -4,7 +4,11 @@
 
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
+
+
 The platform uses FastAPI and PostgreSQL, with an AI-powered workflow designed to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
+
+
 
 The application follows a single-company architecture with three employee roles: Admin, Manager, and Support.
 
@@ -56,13 +60,13 @@ The application follows a single-company architecture with three employee roles:
 
 #### Application Database Tables
 
-| Table | Purpose |
-|---|---|
-| `companies` | Stores company information and activation status. |
-| `employees` | Stores employee details, hashed passwords, roles, and company association. |
-| `products` | Stores product information and activation status. |
-| `feedbacks` | Stores customer feedback, product association, status, assignment, and timestamps. |
-| `ai_analyses` | Stores AI analysis results and employee review and approval information. |
+| Table         | Purpose                                                                            |
+| ------------- | ---------------------------------------------------------------------------------- |
+| `companies`   | Stores company information and activation status.                                  |
+| `employees`   | Stores employee details, hashed passwords, roles, and company association.         |
+| `products`    | Stores product information and activation status.                                  |
+| `feedbacks`   | Stores customer feedback, product association, status, assignment, and timestamps. |
+| `ai_analyses` | Stores AI analysis results and employee review and approval information.           |
 
 #### Database Relationships
 
@@ -194,13 +198,30 @@ The application follows a single-company architecture with three employee roles:
 - Verified updated product records directly in PostgreSQL.
 - Verified product deactivation and active-status changes.
 
-#### 6.6 Feedback Management — Partially Implemented
+#### 6.6 Feedback Management — Implemented
 
 - Implemented customer feedback creation.
 - Implemented retrieval of all feedback records.
 - Implemented retrieval of individual feedback records.
-- Implement feedback assignment and status management.
-- Implement feedback filtering, sorting, and pagination.
+- Implemented feedback assignment to employees.
+- Implemented feedback status management:
+  - Pending
+  - In Progress
+  - Resolved
+- Implemented feedback filtering by:
+  - Status
+  - AI priority
+  - AI category
+- Implemented sorting by feedback creation date:
+  - Newest first
+  - Oldest first
+- Implemented pagination using `limit` and `offset`.
+- Restricted feedback retrieval to the authenticated employee's company.
+- Successfully tested feedback assignment through Swagger UI.
+- Successfully tested feedback status updates through Swagger UI.
+- Verified status filtering through Swagger UI.
+- Successfully tested sorting and pagination through Swagger UI.
+- Priority and category filtering will be tested after AI analysis records are available.
 
 ### Phase 7: AI Integration — Planned
 
@@ -237,6 +258,9 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Verified duplicate product-name handling and non-existent product handling.
 - Verified product creation, retrieval, updates, and deactivation.
 - Verified product records and updates directly in PostgreSQL.
+- Successfully tested feedback assignment and status management.
+- Successfully tested feedback status filtering, sorting, and pagination.
+- Priority and category filtering implementation will be tested after AI analysis records are available.
 - Implement unit testing with Pytest.
 - Implement integration testing.
 - Expand API and authorization testing.
@@ -259,28 +283,32 @@ AI-generated responses will not be sent automatically. Employees will review and
 
 ## Currently Implemented API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Basic application health check. |
-| GET | `/db-test` | Tests PostgreSQL connectivity. |
-| POST | `/auth/login` | Authenticates employees and generates JWT access tokens. |
-| POST | `/employees/` | Creates a new employee. Requires Admin role. |
-| GET | `/employees/` | Retrieves all employees. Requires Admin role. |
-| GET | `/employees/{employee_id}` | Retrieves an individual employee by ID. Requires Admin role. |
-| PUT | `/employees/{employee_id}` | Updates employee name, email, and role. Requires Admin role. |
-| PATCH | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role. |
-| POST | `/products/` | Creates a new product. Requires Admin role. |
-| GET | `/products/` | Retrieves all products belonging to the Admin's company. Requires Admin role. |
-| GET | `/products/{product_id}` | Retrieves an individual product by ID. Requires Admin role. |
-| PUT | `/products/{product_id}` | Updates product name and description. Requires Admin role. |
-| PATCH | `/products/{product_id}/deactivate` | Deactivates a product by setting `is_active` to `false`. Requires Admin role. |
-| POST | `/feedbacks` | Creates customer feedback. |
-| GET | `/feedbacks` | Retrieves all stored feedback records. Requires JWT authentication and Admin or Manager role. |
-| GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
+| Method | Endpoint                              | Description                                                                                                                                                                                                    |
+| ------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/`                                   | Basic application health check.                                                                                                                                                                                |
+| GET    | `/db-test`                            | Tests PostgreSQL connectivity.                                                                                                                                                                                 |
+| POST   | `/auth/login`                         | Authenticates employees and generates JWT access tokens.                                                                                                                                                       |
+| POST   | `/employees/`                         | Creates a new employee. Requires Admin role.                                                                                                                                                                   |
+| GET    | `/employees/`                         | Retrieves all employees. Requires Admin role.                                                                                                                                                                  |
+| GET    | `/employees/{employee_id}`            | Retrieves an individual employee by ID. Requires Admin role.                                                                                                                                                   |
+| PUT    | `/employees/{employee_id}`            | Updates employee name, email, and role. Requires Admin role.                                                                                                                                                   |
+| PATCH  | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role.                                                                                                                        |
+| POST   | `/products/`                          | Creates a new product. Requires Admin role.                                                                                                                                                                    |
+| GET    | `/products/`                          | Retrieves all products belonging to the Admin's company. Requires Admin role.                                                                                                                                  |
+| GET    | `/products/{product_id}`              | Retrieves an individual product by ID. Requires Admin role.                                                                                                                                                    |
+| PUT    | `/products/{product_id}`              | Updates product name and description. Requires Admin role.                                                                                                                                                     |
+| PATCH  | `/products/{product_id}/deactivate`   | Deactivates a product by setting `is_active` to `false`. Requires Admin role.                                                                                                                                  |
+| POST   | `/feedbacks`                          | Creates customer feedback.                                                                                                                                                                                     |
+| GET    | `/feedbacks`                          | Retrieves feedback belonging to the authenticated employee's company. Supports status, AI priority, and AI category filtering, sorting, and pagination. Requires JWT authentication and Admin or Manager role. |
+| GET    | `/feedbacks/{feedback_id}`            | Retrieves an individual feedback record; returns 404 if not found.                                                                                                                                             |
+| PATCH  | `/feedbacks/{feedback_id}/assign`     | Assigns feedback to an employee.                                                                                                                                                                               |
+| PATCH  | `/feedbacks/{feedback_id}/status`     | Updates feedback status.                                                                                                                                                                                       |
 
 ## AI Analysis Workflow — Planned
 
 The platform is designed to analyze customer feedback using an external LLM API.
+
+
 
 Planned AI capabilities:
 
@@ -305,22 +333,19 @@ AI-generated responses will not be sent automatically. Employees will review and
 ## Running the Backend
 
 ### 1. Clone the Repository
-
-```bash
+```
 git clone https://github.com/Santosh10844/customer-feedback-platform.git
 cd customer-feedback-platform
 ```
 
 ### 2. Create and Activate Virtual Environment
-
-```bash
+```
 python -m venv venv
 venv\Scripts\activate
 ```
 
 ### 3. Install Dependencies
-
-```bash
+```
 pip install -r requirements.txt
 ```
 
@@ -328,23 +353,23 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root and configure the PostgreSQL connection string and required security settings.
 
+
+
 Keep database credentials and secret keys private. Never commit the `.env` file.
 
 ### 5. Apply Database Migrations
-
-```bash
+```
 alembic upgrade head
 ```
 
 ### 6. Start the FastAPI Server
-
-```bash
+```
 uvicorn app.main:app --reload
 ```
 
 ### 7. Open Swagger UI
 
-http://127.0.0.1:8000/docs
+[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ## Database Configuration
 
@@ -356,26 +381,48 @@ http://127.0.0.1:8000/docs
 
 ## Repository
 
-GitHub: https://github.com/Santosh10844/customer-feedback-platform
+GitHub: [https://github.com/Santosh10844/customer-feedback-platform](https://github.com/Santosh10844/customer-feedback-platform)
 
 ## Current Project Status
 
 Requirements gathering, SRS documentation, technology selection, system architecture, and database design have been completed.
 
+
+
 The PostgreSQL database contains five application tables with their relationships, constraints, and indexes. Database schema management is handled through Alembic migrations and is synchronized with the latest migration revision, `96f42d93d869`.
+
+
 
 Basic feedback creation and retrieval APIs have been implemented and tested using Swagger UI.
 
+
+
 Authentication and security utilities have been implemented using Argon2 and JWT. Password hashing, password verification, token generation, token decoding, and invalid-token handling have been manually verified.
+
+
 
 JWT authentication dependencies have also been implemented to extract and validate tokens, retrieve employees from PostgreSQL, and verify employee account status.
 
+
+
 The employee Login API has been implemented and tested successfully through Swagger UI. JWT access tokens are generated after successful authentication, and the `GET /feedbacks` endpoint is protected using JWT authentication.
+
+
 
 Role-based access control has been implemented using reusable FastAPI dependencies. Access to `GET /feedbacks` is restricted to Admin and Manager employees. Testing through Swagger UI confirmed successful access for Admin and Manager (200 OK) and denied access for Support (403 Forbidden).
 
+
+
 Employee Management APIs have been implemented and tested. Admin employees can create, retrieve, list, update, and deactivate employee accounts. Duplicate email validation, role-based access restrictions, and employee deactivation have been verified. Deactivated employee records are retained in PostgreSQL with `is_active` set to `false`.
+
+
 
 Product Management APIs have also been implemented and tested successfully. Admin employees can create, retrieve, list, update, and deactivate products. Duplicate product-name validation, database-level composite unique constraints, and non-existent product handling have been implemented and verified. Product updates and deactivation are persisted in PostgreSQL.
 
-**Next milestone:** Complete the remaining Feedback Management features, followed by AI Integration.
+
+
+Feedback Management APIs have been implemented, including feedback assignment, status management, filtering, sorting, and pagination. Feedback retrieval is restricted to the authenticated employee's company. Assignment, status updates, status filtering, sorting, and pagination have been tested through Swagger UI. Priority and category filtering will be tested after AI analysis records are available.
+
+
+
+**Next milestone:** Begin AI Integration, including external LLM API integration and automated feedback analysis.   this is the updated readme with all contents preserved right
