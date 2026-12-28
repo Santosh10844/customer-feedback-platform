@@ -4,11 +4,7 @@
 
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
-
-
 The platform uses FastAPI and PostgreSQL, with an AI-powered workflow designed to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
-
-
 
 The application follows a single-company architecture with three employee roles: Admin, Manager, and Support.
 
@@ -22,7 +18,7 @@ The application follows a single-company architecture with three employee roles:
 - Pydantic
 - Pytest
 - Docker
-- External LLM API
+- Google Gemini API
 - Git and GitHub
 
 ## Project Progress
@@ -60,13 +56,13 @@ The application follows a single-company architecture with three employee roles:
 
 #### Application Database Tables
 
-| Table         | Purpose                                                                            |
-| ------------- | ---------------------------------------------------------------------------------- |
-| `companies`   | Stores company information and activation status.                                  |
-| `employees`   | Stores employee details, hashed passwords, roles, and company association.         |
-| `products`    | Stores product information and activation status.                                  |
-| `feedbacks`   | Stores customer feedback, product association, status, assignment, and timestamps. |
-| `ai_analyses` | Stores AI analysis results and employee review and approval information.           |
+| Table | Purpose |
+|---|---|
+| `companies` | Stores company information and activation status. |
+| `employees` | Stores employee details, hashed passwords, roles, and company association. |
+| `products` | Stores product information and activation status. |
+| `feedbacks` | Stores customer feedback, product association, status, assignment, and timestamps. |
+| `ai_analyses` | Stores AI analysis results and employee review and approval information. |
 
 #### Database Relationships
 
@@ -76,6 +72,7 @@ The application follows a single-company architecture with three employee roles:
 - Feedback can optionally be associated with a product.
 - Feedback can optionally be assigned to an employee.
 - Each feedback can have one AI analysis.
+- SQLAlchemy ORM relationships connect Feedback and AIAnalysis models.
 - AI analysis records employee approval and priority-update information.
 
 #### Database Constraints
@@ -217,23 +214,61 @@ The application follows a single-company architecture with three employee roles:
   - Oldest first
 - Implemented pagination using `limit` and `offset`.
 - Restricted feedback retrieval to the authenticated employee's company.
+- Integrated automatic AI analysis into the feedback creation workflow.
 - Successfully tested feedback assignment through Swagger UI.
 - Successfully tested feedback status updates through Swagger UI.
 - Verified status filtering through Swagger UI.
 - Successfully tested sorting and pagination through Swagger UI.
-- Priority and category filtering will be tested after AI analysis records are available.
+- AI priority and category filtering are implemented; further testing with AI analysis records is pending.
 
-### Phase 7: AI Integration — Planned
+### Phase 7: AI Integration — In Progress
 
-- Integrate an external LLM API.
-- Implement sentiment analysis.
-- Implement feedback category detection.
-- Implement priority classification.
-- Generate summaries of customer issues.
-- Generate suggested customer responses.
-- Store AI analysis results in the `ai_analyses` table.
-- Support employee review and approval of AI-generated responses.
-- Support employee priority overrides while preserving the original AI classification.
+#### 7.1 Gemini API Integration — Implemented
+
+- Integrated Google Gemini API using the `google-genai` Python SDK.
+- Configured Gemini API credentials using environment variables.
+- Added the `google-genai` dependency to `requirements.txt`.
+- Created `app/services/ai_service.py` to handle AI-based feedback analysis.
+- Implemented the `analyze_feedback()` service function to send customer feedback to Gemini.
+- Configured structured JSON responses with predefined allowed values.
+
+#### 7.2 AI-Powered Feedback Analysis — Implemented
+
+Gemini analyzes customer feedback and generates five fields:
+
+- **Sentiment:** Positive, Negative, or Neutral.
+- **Category:** Delivery, Product Quality, Payment, Customer Support, or App & Technical Issues.
+- **Priority:** Critical, High, or Normal.
+- **Issue Summary:** A short summary of the customer's problem.
+- **Suggested Response:** A polite and professional response for the customer.
+
+#### 7.3 AI Analysis Storage — Implemented
+
+- Integrated the AI analysis service with the feedback creation endpoint.
+- Automatically sends the customer's feedback message to Gemini after feedback creation.
+- Stores generated AI analysis results in the `ai_analyses` table.
+- Links AI analysis records to feedback using `feedback_id`.
+- Implemented SQLAlchemy ORM relationships between Feedback and AIAnalysis models.
+- Configured the one-to-one relationship between feedback and its AI analysis.
+- Updated the feedback response schema to include nested AI analysis information.
+- Verified that the feedback creation API returns feedback details along with the generated AI analysis.
+- Successfully verified feedback and AI analysis records directly in PostgreSQL.
+
+#### 7.4 Employee Review and Approval — Planned
+
+- Allow employees to review AI-generated suggested responses.
+- Allow employees to edit suggested responses.
+- Store employee-approved responses in `final_response`.
+- Record the approving employee in `approved_by`.
+- Record the approval timestamp in `approved_at`.
+- Ensure only employee-approved responses are sent to customers.
+
+#### 7.5 Employee Priority Override — Planned
+
+- Allow authorized employees to override AI-generated priority.
+- Store employee-adjusted priority in `final_priority`.
+- Preserve the original AI-generated priority.
+- Record the employee responsible for the priority update in `priority_updated_by`.
 
 AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers. Only the employee-approved `final_response` will be sent to the customer.
 
@@ -260,12 +295,15 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Verified product records and updates directly in PostgreSQL.
 - Successfully tested feedback assignment and status management.
 - Successfully tested feedback status filtering, sorting, and pagination.
-- Priority and category filtering implementation will be tested after AI analysis records are available.
+- Successfully tested Gemini feedback analysis using `test_ai.py`.
+- Successfully tested automatic AI analysis through the feedback creation API.
+- Verified generated AI analysis records directly in PostgreSQL.
 - Implement unit testing with Pytest.
 - Implement integration testing.
 - Expand API and authorization testing.
 - Implement database operation testing.
 - Validate authentication and access-control behavior.
+- Test AI priority and category filtering using stored AI analysis records.
 
 ### Phase 10: Deployment — Planned
 
@@ -283,87 +321,99 @@ AI-generated responses will not be sent automatically. Employees will review and
 
 ## Currently Implemented API Endpoints
 
-| Method | Endpoint                              | Description                                                                                                                                                                                                    |
-| ------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/`                                   | Basic application health check.                                                                                                                                                                                |
-| GET    | `/db-test`                            | Tests PostgreSQL connectivity.                                                                                                                                                                                 |
-| POST   | `/auth/login`                         | Authenticates employees and generates JWT access tokens.                                                                                                                                                       |
-| POST   | `/employees/`                         | Creates a new employee. Requires Admin role.                                                                                                                                                                   |
-| GET    | `/employees/`                         | Retrieves all employees. Requires Admin role.                                                                                                                                                                  |
-| GET    | `/employees/{employee_id}`            | Retrieves an individual employee by ID. Requires Admin role.                                                                                                                                                   |
-| PUT    | `/employees/{employee_id}`            | Updates employee name, email, and role. Requires Admin role.                                                                                                                                                   |
-| PATCH  | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role.                                                                                                                        |
-| POST   | `/products/`                          | Creates a new product. Requires Admin role.                                                                                                                                                                    |
-| GET    | `/products/`                          | Retrieves all products belonging to the Admin's company. Requires Admin role.                                                                                                                                  |
-| GET    | `/products/{product_id}`              | Retrieves an individual product by ID. Requires Admin role.                                                                                                                                                    |
-| PUT    | `/products/{product_id}`              | Updates product name and description. Requires Admin role.                                                                                                                                                     |
-| PATCH  | `/products/{product_id}/deactivate`   | Deactivates a product by setting `is_active` to `false`. Requires Admin role.                                                                                                                                  |
-| POST   | `/feedbacks`                          | Creates customer feedback.                                                                                                                                                                                     |
-| GET    | `/feedbacks`                          | Retrieves feedback belonging to the authenticated employee's company. Supports status, AI priority, and AI category filtering, sorting, and pagination. Requires JWT authentication and Admin or Manager role. |
-| GET    | `/feedbacks/{feedback_id}`            | Retrieves an individual feedback record; returns 404 if not found.                                                                                                                                             |
-| PATCH  | `/feedbacks/{feedback_id}/assign`     | Assigns feedback to an employee.                                                                                                                                                                               |
-| PATCH  | `/feedbacks/{feedback_id}/status`     | Updates feedback status.                                                                                                                                                                                       |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Basic application health check. |
+| GET | `/db-test` | Tests PostgreSQL connectivity. |
+| POST | `/auth/login` | Authenticates employees and generates JWT access tokens. |
+| POST | `/employees/` | Creates a new employee. Requires Admin role. |
+| GET | `/employees/` | Retrieves all employees. Requires Admin role. |
+| GET | `/employees/{employee_id}` | Retrieves an individual employee by ID. Requires Admin role. |
+| PUT | `/employees/{employee_id}` | Updates employee name, email, and role. Requires Admin role. |
+| PATCH | `/employees/{employee_id}/deactivate` | Deactivates an employee account by setting `is_active` to `false`. Requires Admin role. |
+| POST | `/products/` | Creates a new product. Requires Admin role. |
+| GET | `/products/` | Retrieves all products belonging to the Admin's company. Requires Admin role. |
+| GET | `/products/{product_id}` | Retrieves an individual product by ID. Requires Admin role. |
+| PUT | `/products/{product_id}` | Updates product name and description. Requires Admin role. |
+| PATCH | `/products/{product_id}/deactivate` | Deactivates a product by setting `is_active` to `false`. Requires Admin role. |
+| POST | `/feedbacks/` | Creates customer feedback, automatically triggers Gemini analysis, stores the AI results, and returns nested AI analysis. |
+| GET | `/feedbacks/` | Retrieves feedback belonging to the authenticated employee's company. Supports status, AI priority, and AI category filtering, sorting, and pagination. Requires JWT authentication and Admin or Manager role. |
+| GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
+| PATCH | `/feedbacks/{feedback_id}/assign` | Assigns feedback to an employee. |
+| PATCH | `/feedbacks/{feedback_id}/status` | Updates feedback status. |
 
-## AI Analysis Workflow — Planned
+## AI Analysis Workflow
 
-The platform is designed to analyze customer feedback using an external LLM API.
+The platform uses the Google Gemini API to analyze customer feedback.
 
+### Current Workflow
 
+1. A customer submits feedback through the feedback creation API.
+2. The backend saves the feedback in PostgreSQL.
+3. The feedback message is sent to Gemini.
+4. Gemini generates sentiment, category, priority, issue summary, and suggested response.
+5. The backend stores the generated analysis in the `ai_analyses` table.
+6. The API returns the feedback details along with its nested AI analysis.
 
-Planned AI capabilities:
+### Planned Workflow
 
-- Sentiment analysis.
-- Feedback category detection.
-- Priority classification.
-- Main issue summarization.
-- Suggested customer response generation.
-- Employee review and approval of AI-generated responses.
-- Employee priority overrides while preserving the original AI classification.
+1. An employee reviews the AI-generated suggested response.
+2. The employee can edit the suggested response.
+3. The employee approves the final response.
+4. The application stores the approved response and approval details.
+5. Only the employee-approved response is sent to the customer.
+6. Authorized employees can override the AI-generated priority while preserving the original classification.
 
-The `ai_analyses` table will store the original AI-generated analysis and employee decisions, including:
+The `ai_analyses` table stores the original AI-generated analysis and employee decisions, including:
 
+- `sentiment`
+- `category`
+- `priority`
+- `issue_summary`
+- `suggested_response`
 - `final_response`
 - `approved_by`
 - `approved_at`
 - `final_priority`
 - `priority_updated_by`
 
-AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers.
-
 ## Running the Backend
 
 ### 1. Clone the Repository
-```
+
+```bash
 git clone https://github.com/Santosh10844/customer-feedback-platform.git
 cd customer-feedback-platform
 ```
 
 ### 2. Create and Activate Virtual Environment
-```
+
+```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
 ### 3. Install Dependencies
-```
+
+```bash
 pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root and configure the PostgreSQL connection string and required security settings.
+Create a `.env` file in the project root and configure the PostgreSQL connection string, required security settings, and Gemini API key.
 
-
-
-Keep database credentials and secret keys private. Never commit the `.env` file.
+Keep database credentials, API keys, and secret keys private. Never commit the `.env` file.
 
 ### 5. Apply Database Migrations
-```
+
+```bash
 alembic upgrade head
 ```
 
 ### 6. Start the FastAPI Server
-```
+
+```bash
 uvicorn app.main:app --reload
 ```
 
@@ -387,42 +437,24 @@ GitHub: [https://github.com/Santosh10844/customer-feedback-platform](https://git
 
 Requirements gathering, SRS documentation, technology selection, system architecture, and database design have been completed.
 
-
-
 The PostgreSQL database contains five application tables with their relationships, constraints, and indexes. Database schema management is handled through Alembic migrations and is synchronized with the latest migration revision, `96f42d93d869`.
-
-
-
-Basic feedback creation and retrieval APIs have been implemented and tested using Swagger UI.
-
-
 
 Authentication and security utilities have been implemented using Argon2 and JWT. Password hashing, password verification, token generation, token decoding, and invalid-token handling have been manually verified.
 
-
-
 JWT authentication dependencies have also been implemented to extract and validate tokens, retrieve employees from PostgreSQL, and verify employee account status.
-
-
 
 The employee Login API has been implemented and tested successfully through Swagger UI. JWT access tokens are generated after successful authentication, and the `GET /feedbacks` endpoint is protected using JWT authentication.
 
-
-
 Role-based access control has been implemented using reusable FastAPI dependencies. Access to `GET /feedbacks` is restricted to Admin and Manager employees. Testing through Swagger UI confirmed successful access for Admin and Manager (200 OK) and denied access for Support (403 Forbidden).
-
-
 
 Employee Management APIs have been implemented and tested. Admin employees can create, retrieve, list, update, and deactivate employee accounts. Duplicate email validation, role-based access restrictions, and employee deactivation have been verified. Deactivated employee records are retained in PostgreSQL with `is_active` set to `false`.
 
-
-
 Product Management APIs have also been implemented and tested successfully. Admin employees can create, retrieve, list, update, and deactivate products. Duplicate product-name validation, database-level composite unique constraints, and non-existent product handling have been implemented and verified. Product updates and deactivation are persisted in PostgreSQL.
 
+Feedback Management APIs have been implemented, including feedback assignment, status management, filtering, sorting, and pagination. Feedback retrieval is restricted to the authenticated employee's company. Assignment, status updates, status filtering, sorting, and pagination have been tested through Swagger UI.
 
+Gemini AI integration has been implemented using the `google-genai` SDK. Customer feedback is automatically analyzed during feedback creation. Gemini generates sentiment, category, priority, issue summary, and a suggested response. The generated results are stored in PostgreSQL in the `ai_analyses` table and returned as nested AI analysis in the feedback API response.
 
-Feedback Management APIs have been implemented, including feedback assignment, status management, filtering, sorting, and pagination. Feedback retrieval is restricted to the authenticated employee's company. Assignment, status updates, status filtering, sorting, and pagination have been tested through Swagger UI. Priority and category filtering will be tested after AI analysis records are available.
+The feedback and AI analysis records have been successfully verified directly in PostgreSQL, including their foreign-key relationship.
 
-
-
-**Next milestone:** Begin AI Integration, including external LLM API integration and automated feedback analysis.   this is the updated readme with all contents preserved right
+**Next milestone:** Implement employee review, editing, and approval of AI-generated responses, followed by employee priority overrides.
