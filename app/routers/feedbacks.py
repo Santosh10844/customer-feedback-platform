@@ -9,6 +9,7 @@ from app.core.dependencies import require_role
 from app.models.feedback import Feedback
 from app.models.employee import Employee
 from app.models.ai_analysis import AIAnalysis
+from app.services.ai_service import analyze_feedback
 from app.schemas.feedback import (
     FeedbackCreate,
     FeedbackResponse,
@@ -34,6 +35,19 @@ def create_feedback(
     db.add(new_feedback)
     db.commit()
     db.refresh(new_feedback)
+
+    ai_result = analyze_feedback(new_feedback.message)
+
+    new_analysis = AIAnalysis(
+        feedback_id=new_feedback.id,
+        **ai_result
+    )
+
+    db.add(new_analysis)
+    db.commit()
+    db.refresh(new_analysis)
+
+    new_feedback.ai_analysis = new_analysis
 
     return new_feedback
 

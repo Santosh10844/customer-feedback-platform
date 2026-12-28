@@ -1,6 +1,6 @@
 
 from sqlalchemy import String, ForeignKey, Text, DateTime, text, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
 
 from app.core.database import Base
@@ -89,4 +89,9 @@ class AIAnalysis(Base):
         DateTime(timezone=True),
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    # Relationship with Feedback
+    feedback: Mapped["Feedback"] = relationship(
+        back_populates="ai_analysis"
     )

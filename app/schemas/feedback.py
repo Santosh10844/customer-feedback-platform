@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, EmailStr
-
+from app.schemas.ai_analysis import AIAnalysisOut
 
 class FeedbackCreate(BaseModel):
     customer_name: str
@@ -19,7 +19,7 @@ class FeedbackResponse(BaseModel):
     product_id: int | None
     status: str
     assigned_to: int | None
-
+    ai_analysis: AIAnalysisOut | None = None
     model_config = {
         "from_attributes": True
     }
