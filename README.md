@@ -1,3 +1,5 @@
+
+
 # AI-Powered Customer Feedback Management Platform
 
 ## Project Overview
@@ -5,6 +7,8 @@
 A backend-focused customer feedback management platform designed to help companies collect, manage, and analyze customer feedback using AI.
 
 The platform uses FastAPI and PostgreSQL, with an AI-powered workflow designed to analyze customer sentiment, categorize feedback, determine priority, summarize issues, and suggest responses.
+
+Employees can review AI-generated responses, edit them when necessary, and approve responses before they are sent to customers.
 
 The application follows a single-company architecture with three employee roles: Admin, Manager, and Support.
 
@@ -27,7 +31,7 @@ The application follows a single-company architecture with three employee roles:
 
 - Defined the project objectives and requirements.
 - Finalized the feedback management and AI analysis features.
-- Established the employee roles and feedback workflow.
+- Established employee roles and the feedback workflow.
 
 ### Phase 2: SRS Documentation — Completed
 
@@ -42,7 +46,7 @@ The application follows a single-company architecture with three employee roles:
 
 - Finalized the single-company application architecture.
 - Defined the main database entities and their relationships.
-- Planned the authentication, authorization, feedback, AI analysis, and analytics modules.
+- Planned authentication, authorization, feedback, AI analysis, and analytics modules.
 
 ### Phase 5: Database Design — Completed
 
@@ -137,7 +141,7 @@ The application follows a single-company architecture with three employee roles:
 
 - Created `dependencies.py` for employee authentication.
 - Implemented JWT extraction using `OAuth2PasswordBearer`.
-- Integrated JWT validation using the existing security utilities.
+- Integrated JWT validation using existing security utilities.
 - Extracted employee ID from the JWT `sub` claim.
 - Implemented employee retrieval from PostgreSQL using SQLAlchemy.
 - Added employee existence and active-account verification.
@@ -219,7 +223,7 @@ The application follows a single-company architecture with three employee roles:
 - Successfully tested feedback status updates through Swagger UI.
 - Verified status filtering through Swagger UI.
 - Successfully tested sorting and pagination through Swagger UI.
-- AI priority and category filtering are implemented; further testing with AI analysis records is pending.
+- AI priority and category filtering are implemented; further comprehensive testing is pending.
 
 ### Phase 7: AI Integration — In Progress
 
@@ -254,14 +258,33 @@ Gemini analyzes customer feedback and generates five fields:
 - Verified that the feedback creation API returns feedback details along with the generated AI analysis.
 - Successfully verified feedback and AI analysis records directly in PostgreSQL.
 
-#### 7.4 Employee Review and Approval — Planned
+#### 7.4 Employee Review and Approval — Implemented
 
-- Allow employees to review AI-generated suggested responses.
-- Allow employees to edit suggested responses.
-- Store employee-approved responses in `final_response`.
-- Record the approving employee in `approved_by`.
-- Record the approval timestamp in `approved_at`.
-- Ensure only employee-approved responses are sent to customers.
+- Implemented an API to retrieve AI analysis for an individual feedback record.
+- Implemented an API to allow employees to review and edit AI-generated suggested responses.
+- Stores employee-edited responses separately in `final_response`, preserving the original `suggested_response`.
+- Allows employees to approve the original AI-generated suggestion without editing it.
+- Implemented a separate approval API to record employee approval.
+- Records the approving employee in `approved_by`.
+- Records the approval timestamp in `approved_at`.
+- Restricted response approval to Admin and Manager employees.
+- Allowed Admin and Manager employees to edit responses belonging to their company.
+- Restricted Support employees to editing responses for feedback assigned to them.
+- Prevented editing of already-approved responses.
+- Prevented repeated approval of an already-approved response.
+- Kept response editing and approval as separate operations.
+- Successfully tested the following scenarios through Swagger UI:
+  - Admin edited and approved an AI-generated response.
+  - Manager approved an original AI-generated suggestion without editing it.
+  - Manager edited an AI-generated response and subsequently approved the edited response.
+  - Attempting to approve an already-approved response returned `400 Bad Request`.
+  - Attempting to edit an already-approved response returned `400 Bad Request`.
+  - Editing an unapproved response returned `200 OK`.
+- Verified original AI suggestions, employee-edited responses, and approval information directly in PostgreSQL.
+
+The original AI-generated suggestion is preserved in `suggested_response`. If an employee edits the suggestion, the edited version is stored in `final_response`. If the employee approves the original suggestion without editing it, `final_response` remains `NULL`.
+
+Approval is recorded separately from sending a response to the customer. Customer response sending has not yet been implemented.
 
 #### 7.5 Employee Priority Override — Planned
 
@@ -270,15 +293,15 @@ Gemini analyzes customer feedback and generates five fields:
 - Preserve the original AI-generated priority.
 - Record the employee responsible for the priority update in `priority_updated_by`.
 
-AI-generated responses will not be sent automatically. Employees will review and approve responses before they are sent to customers. Only the employee-approved `final_response` will be sent to the customer.
-
 ### Phase 8: Analytics — Planned
 
 - Implement feedback analytics.
 - Track feedback by status, category, sentiment, and priority.
 - Provide insights into customer feedback trends.
 
-### Phase 9: Testing and Security — In Progress / Planned
+### Phase 9: Testing and Security — In Progress
+
+#### Completed Manual Testing
 
 - Manually verified password hashing and password verification.
 - Manually verified JWT generation, decoding, and invalid-token handling.
@@ -298,12 +321,21 @@ AI-generated responses will not be sent automatically. Employees will review and
 - Successfully tested Gemini feedback analysis using `test_ai.py`.
 - Successfully tested automatic AI analysis through the feedback creation API.
 - Verified generated AI analysis records directly in PostgreSQL.
+- Tested AI response editing and approval workflows.
+- Verified that repeated approval and editing an approved response are rejected.
+- Verified AI response changes and approval details directly in PostgreSQL.
+
+#### Remaining Testing Activities
+
 - Implement unit testing with Pytest.
 - Implement integration testing.
 - Expand API and authorization testing.
 - Implement database operation testing.
 - Validate authentication and access-control behavior.
+- Test Support employee restrictions for feedback assignment.
 - Test AI priority and category filtering using stored AI analysis records.
+- Test error handling and invalid request scenarios.
+- Perform comprehensive end-to-end testing.
 
 ### Phase 10: Deployment — Planned
 
@@ -336,11 +368,14 @@ AI-generated responses will not be sent automatically. Employees will review and
 | GET | `/products/{product_id}` | Retrieves an individual product by ID. Requires Admin role. |
 | PUT | `/products/{product_id}` | Updates product name and description. Requires Admin role. |
 | PATCH | `/products/{product_id}/deactivate` | Deactivates a product by setting `is_active` to `false`. Requires Admin role. |
-| POST | `/feedbacks/` | Creates customer feedback, automatically triggers Gemini analysis, stores the AI results, and returns nested AI analysis. |
+| POST | `/feedbacks/` | Creates customer feedback, automatically triggers Gemini analysis, stores AI results, and returns nested AI analysis. |
 | GET | `/feedbacks/` | Retrieves feedback belonging to the authenticated employee's company. Supports status, AI priority, and AI category filtering, sorting, and pagination. Requires JWT authentication and Admin or Manager role. |
-| GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record; returns 404 if not found. |
+| GET | `/feedbacks/{feedback_id}` | Retrieves an individual feedback record. |
 | PATCH | `/feedbacks/{feedback_id}/assign` | Assigns feedback to an employee. |
 | PATCH | `/feedbacks/{feedback_id}/status` | Updates feedback status. |
+| GET | `/ai-analyses/{feedback_id}` | Retrieves AI analysis for a feedback record belonging to the authenticated employee's company. |
+| PATCH | `/ai-analyses/{feedback_id}/review` | Allows employees to edit an AI-generated suggested response. Support employees can edit only feedback assigned to them. |
+| PATCH | `/ai-analyses/{feedback_id}/approve` | Approves an AI-generated response. Requires Admin or Manager role. |
 
 ## AI Analysis Workflow
 
@@ -353,16 +388,33 @@ The platform uses the Google Gemini API to analyze customer feedback.
 3. The feedback message is sent to Gemini.
 4. Gemini generates sentiment, category, priority, issue summary, and suggested response.
 5. The backend stores the generated analysis in the `ai_analyses` table.
-6. The API returns the feedback details along with its nested AI analysis.
+6. The API returns feedback details along with its nested AI analysis.
+7. An employee retrieves and reviews the AI-generated response.
+8. The employee can edit the suggested response if necessary.
+9. An employee with approval permission approves the response.
+10. The application stores approval details, including the approving employee and approval timestamp.
 
-### Planned Workflow
+### Response Review and Approval Logic
 
-1. An employee reviews the AI-generated suggested response.
-2. The employee can edit the suggested response.
-3. The employee approves the final response.
-4. The application stores the approved response and approval details.
-5. Only the employee-approved response is sent to the customer.
-6. Authorized employees can override the AI-generated priority while preserving the original classification.
+The `ai_analyses` table maintains separate fields for the original AI-generated response and the employee-edited response.
+
+- `suggested_response` stores the original Gemini-generated response.
+- `final_response` stores an employee-edited response when changes are made.
+- `approved_by` identifies the employee who approved the response.
+- `approved_at` records the approval timestamp.
+
+Two approval scenarios are supported:
+
+1. **Edited response:** An employee edits the AI suggestion, saves the changes in `final_response`, and approves it.
+2. **Original AI suggestion:** An employee decides that the original suggestion is suitable and approves it without editing. In this case, `final_response` remains `NULL`.
+
+Editing and approval are separate API operations. An edited response is not automatically approved.
+
+Already-approved responses cannot be edited or approved again.
+
+Customer response sending is a separate pending implementation. The application must use the approved response when that feature is implemented.
+
+### AI Analysis Database Fields
 
 The `ai_analyses` table stores the original AI-generated analysis and employee decisions, including:
 
@@ -455,6 +507,11 @@ Feedback Management APIs have been implemented, including feedback assignment, s
 
 Gemini AI integration has been implemented using the `google-genai` SDK. Customer feedback is automatically analyzed during feedback creation. Gemini generates sentiment, category, priority, issue summary, and a suggested response. The generated results are stored in PostgreSQL in the `ai_analyses` table and returned as nested AI analysis in the feedback API response.
 
-The feedback and AI analysis records have been successfully verified directly in PostgreSQL, including their foreign-key relationship.
+Employee review and approval of AI-generated responses have also been implemented. Employees can retrieve AI analysis, edit suggested responses, and approve responses through separate API endpoints. The original AI-generated suggestion is preserved, while employee-edited responses are stored separately. Admin and Manager employees can approve responses, and Support employees are restricted to editing feedback assigned to them.
 
-**Next milestone:** Implement employee review, editing, and approval of AI-generated responses, followed by employee priority overrides.
+Manual testing through Swagger UI confirmed successful editing and approval workflows, rejection of repeated approvals, and rejection of edits to already-approved responses. Database verification confirmed that original AI suggestions, employee-edited responses, and approval details are stored correctly.
+
+Employee priority overrides, analytics, and customer response sending remain to be implemented.
+
+**Next milestone:** Complete the remaining AI functionality, followed by comprehensive project testing, deployment, and final documentation.
+
