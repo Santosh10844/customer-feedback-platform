@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 class AIAnalysisResponse(BaseModel):
     sentiment: str
@@ -19,3 +19,7 @@ class AIAnalysisOut(AIAnalysisResponse):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AIAnalysisReviewUpdate(BaseModel):
+    final_response: str = Field(min_length=1)
