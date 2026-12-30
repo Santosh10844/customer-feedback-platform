@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
+from typing import Literal
 class AIAnalysisResponse(BaseModel):
     sentiment: str
     category: str
@@ -16,6 +17,7 @@ class AIAnalysisOut(AIAnalysisResponse):
     final_response: str | None
     approved_by: int | None
     approved_at: datetime | None
+    response_sent_at: datetime | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -23,3 +25,6 @@ class AIAnalysisOut(AIAnalysisResponse):
 
 class AIAnalysisReviewUpdate(BaseModel):
     final_response: str = Field(min_length=1)
+
+class AIAnalysisPriorityUpdate(BaseModel):
+    final_priority: Literal["Critical", "High", "Normal"]
