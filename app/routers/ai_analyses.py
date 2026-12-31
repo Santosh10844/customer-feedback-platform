@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_employee
 from app.models.feedback import Feedback
 from app.models.ai_analysis import AIAnalysis
-from app.schemas.ai_analysis import AIAnalysisOut, AIAnalysisReviewUpdate.    AIAnalysisPriorityUpdate
+from app.schemas.ai_analysis import AIAnalysisOut, AIAnalysisReviewUpdate, AIAnalysisPriorityUpdate
 from app.services.email_service import send_email
 
 router = APIRouter(

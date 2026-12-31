@@ -15,7 +15,7 @@ def send_email(to_email: str, subject: str, body: str):
     smtp_user = os.getenv("SMTP_USER")
     smtp_password = os.getenv("SMTP_PASSWORD")
 
-    message = EmailMessage()s
+    message = EmailMessage()
     message["From"] = smtp_user
     message["To"] = to_email
     message["Subject"] = subject
