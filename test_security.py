@@ -1,3 +1,6 @@
+
+import pytest
+
 from app.core.security import (
     hash_password,
     verify_password,
@@ -5,34 +8,45 @@ from app.core.security import (
     decode_access_token
 )
 
-# 1. Password hashing
-password = "hello123"
-hashed = hash_password(password)
 
-print("Hashed password:", hashed)
+def test_password_hashing():
+    password = "hello123"
+    hashed = hash_password(password)
 
-# 2. Password verification
-print("Correct password:", verify_password("hello123", hashed))
-print("Wrong password:", verify_password("hello456", hashed))
+    assert hashed != password
+    assert verify_password(password, hashed) is True
 
-# 3. JWT generation
-data = {
-    "sub": "15",
-    "role": "Support"
-}
 
-token = create_access_token(data)
+def test_wrong_password():
+    hashed = hash_password("hello123")
 
-print("JWT Token generated successfully:", bool(token))
+    assert verify_password("hello456", hashed) is False
 
-# 4. JWT decoding
-decoded_data = decode_access_token(token)
 
-print("Decoded token:", decoded_data)
+def test_create_access_token():
+    data = {
+        "sub": "15",
+        "role": "Support"
+    }
 
-# 5. Invalid JWT testing
-try:
-    decode_access_token("invalid_token")
+    token = create_access_token(data)
 
-except ValueError as e:
-    print("Error:", e)
+    assert token is not None
+
+
+def test_decode_access_token():
+    data = {
+        "sub": "15",
+        "role": "Support"
+    }
+
+    token = create_access_token(data)
+    decoded_data = decode_access_token(token)
+
+    assert decoded_data["sub"] == "15"
+    assert decoded_data["role"] == "Support"
+
+
+def test_invalid_access_token():
+    with pytest.raises(ValueError):
+        decode_access_token("invalid_token")
